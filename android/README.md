@@ -1,6 +1,6 @@
 # OSKV Voice for Android
 
-**0.2.0-alpha02** · [Roadmap](ROADMAP.md) · [Changes](CHANGELOG.md) · [Test a Galaxy S10](TESTING.md) · [Architecture](DESIGN.md)
+**0.2.0-alpha03** · [Roadmap](ROADMAP.md) · [Changes](CHANGELOG.md) · [Test a Galaxy S10](TESTING.md) · [Architecture](DESIGN.md)
 
 This independent contribution to [RoomKit OSKV](https://github.com/roomkit-live/roomkit-oskv) lets you control an unlocked Android phone with a small set of commands. Try **OK RoomKit** followed by **Ouvre la calculatrice**. Wait for the confirmation cue and say **Oui**. After the calculator opens, say **Accueil** at the next cue.
 
@@ -23,13 +23,25 @@ Select **Start hands-free** (Activer le mode mains libres). Read the disclosure,
 3. At the next cue say **Accueil** or **Monte le volume**. There is no need to repeat the wake phrase during the 15-second command window.
 4. Say **En veille** or let that window expire to resume wake detection. The microphone stays active in standby. To stop listening, say **Stop** after a cue, use the notification, stop from Voice or lock the phone. Start again manually when needed.
 
-Review accepts **Oui** for navigation, app launches, media and scrolling. A **Je confirme** response is required for voice authorization of a web or YouTube search. Read the actual query on screen first. Dictation and taps on other apps require a touch. Say **Non** to cancel during any review. The spoken decision window lasts 15 seconds after the cue, within the overall 30-second gesture deadline.
+Review accepts **Oui** for navigation, app launches, media and scrolling. Say **Je confirme** for calls, SMS drafts, timers, alarms, directions and searches. Check the details on screen first. Dictation and taps on other apps require a touch. Say **Non** to cancel during any review. The spoken decision window lasts 15 seconds after the cue, within the overall 30-second gesture deadline.
 
 The microphone is live while listening for a wake phrase, command or answer. Wake detection is software-based and consumes battery. A nearby voice, recording or TV can trigger it. Do not rely on voice to authenticate the speaker. Test without personal accounts. Use a short press on the bubble to exit hands-free mode and switch to the Android recognizer.
 
 ### Bubble or keyboard
 
 Tap the floating microphone for one command. Grant microphone access when requested. Drag the bubble to move it. Long-press it to type instead. Choose **Approve** or **Cancel** within 30 seconds. Say **Stop** in the bubble to pause it. Choose **Show bubble** to resume. French is the default. English recognition is available for this mode, independently of the French hands-free engine.
+
+### Call a favorite or dictate a message
+
+Open **Mes favoris vocaux** (Voice favorites). Choose a short, distinctive nickname and pick one phone number from Contacts or enter it yourself. Save the favorite. Reopen hands-free mode after editing favorites. Start with a number you control and leave direct calling off.
+
+* **Appelle Camille**. Verify the name and full number on screen. **Je confirme** opens the default dialer. A number spoken or typed directly always takes this route, even if it matches a favorite. Short codes, emergency numbers and service codes are unsupported.
+* **Envoie un message à Camille**. Wait for **Quel message ?** and dictate one sentence. **Annule** cancels. Check the recipient and text, then say **Je confirme** to open a draft in the default SMS app. Review it there before manually sending. Some SMS apps may ignore the prefilled body. In the bubble or keyboard, include the message in the same command or fill it in the SMS app.
+* **Envoie un message à Camille pour lui dire que j’arrive**. This one-shot form also works hands-free. Prefer *message* to spelling out *SMS* with the offline model.
+
+To allow actual calls, edit an individual favorite, enable direct calls, save, confirm the warning and grant Android phone permission. Only ordinary ten-digit French numbers with prefixes 01 to 07 or 09, or their +33 equivalent, are eligible. When the review says **Appeler maintenant ?**, **Je confirme** or touching **Appeler** requests a real call and charges may apply. Android may still ask for a SIM. Missing permission leaves the dialer path available. Disable the option per favorite or revoke phone permission for the entire app.
+
+Voice stops hands-free listening before handing off calls or SMS drafts. Start listening again from Voice when ready. Voice never reads names, numbers or message contents aloud. Do not approve a communication without checking the screen. Similar sounding names can be confused.
 
 ## Commands
 
@@ -46,15 +58,25 @@ Tap the floating microphone for one command. Grant microphone access when reques
 | Mets la vidéo en pause, Reprends la lecture | Pause playback, Resume playback | Request an action from the current media player |
 | Recherche sur YouTube jazz | Search YouTube for jazz | Search in the installed YouTube app |
 | Recherche météo Paris | Search for Paris weather | Open a Google query in a browser |
+| Appelle Camille | Call Camille | Review a favorite, then dial or call according to its setting |
+| Envoie un message à Camille pour lui dire que je pars | Text Camille saying I am leaving | Open a draft for manual sending |
+| Minuteur de cinq minutes | Timer for 5 minutes | Request a timer in Clock, between 1 second and 24 hours |
+| Réveil à sept heures trente | Alarm at 07:30 | Next local occurrence in Clock, no date or recurrence |
+| Itinéraire vers Lyon | Directions to Lyon | Share the destination with Google Maps for a route preview |
+| Quelle heure est-il ? | What time is it? | Local time |
+| Quel jour sommes-nous ? | What day is it? | Local date |
+| Niveau de batterie | Battery level | Remaining charge when available |
 | Aide, Stop | Help, Stop | Show Voice or end the current listening mode |
 
-Unchecking **Review every action** lets app launches, navigation, media and scrolling run immediately. Searches still require confirmation. Taps and dictation always require touch approval. Some controls are reserved for manual input. Ambiguous names, changing screens, complex views and apps without accessible labels can prevent a command from running. Avoid personal accounts, sensitive data and consequential actions on this test build.
+Time, date and battery answers appear immediately and are spoken in French during hands-free use if an offline voice is installed. Clock and Maps handle their own user interface. Verify timers and alarms in Clock before relying on them.
+
+Unchecking **Review every action** lets app launches, navigation, media and scrolling run immediately. Searches, calls, drafts, clock requests and directions still require confirmation. Taps and dictation always require touch approval. Some controls are reserved for manual input. Ambiguous names, changing screens, complex views and apps without accessible labels can prevent a command from running. Avoid personal accounts, sensitive data and consequential actions on this test build.
 
 ## Privacy and permissions
 
-The accessibility service can read the foreground interface, including private content, and perform actions. Stopping hands-free mode turns off its recorder. To revoke accessibility access, disable OSKV Voice in Android settings. The APK requests microphone access, the two foreground service permissions and notification access. Voice does not request Internet access, save recordings, persist transcripts or take screenshots.
+The accessibility service can read the foreground interface, including private content, and perform actions. Stopping hands-free mode turns off its recorder. To revoke accessibility access, disable OSKV Voice in Android settings. The APK declares microphone access, two foreground service permissions, the permission to post notifications, the Clock alarm permission and optional runtime call access. It has no permission to read the address book, send SMS or read location. Voice stores up to 50 manually selected favorites encrypted in private, non-backup storage. Remove entries in Voice without changing the system address book. Voice does not request Internet access, save recordings, persist transcripts or take screenshots.
 
-Hands-free mode uses an offline French recognition model and fixed French prompts, with a beep when no compatible offline synthesis voice is available. The **bubble** uses Android's speech provider, which may send audio off the device. Its local-only option requires Android 12 or later and an installed on-device recognizer with language support. There is no automatic cloud fallback in local-only mode. The keyboard, receiving app and search providers have their own data policies.
+Hands-free mode uses an offline French recognition model and French prompts or device readings, with a beep when no compatible offline synthesis voice is available. The **bubble** uses Android's speech provider, which may send audio off the device. Its local-only option requires Android 12 or later and an installed on-device recognizer with language support. There is no automatic cloud fallback in local-only mode. The keyboard, receiving app and search providers have their own data policies.
 
 ## Build from a clean checkout
 

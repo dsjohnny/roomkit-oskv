@@ -24,7 +24,7 @@ Check for both 64-bit ABIs, three native libraries per ABI, two control vocabula
 
 CI creates a fresh debug signer. A separately built APK can be signed with a different development key. Compare signer certificates before attempting an in-place update. Never commit signing material. Share a build with its exact source revision, APK hash, channel, known issues and test results. A debug binary is for testing only. Do not tag an upstream desktop version.
 
-Test first install and upgrade separately. Confirm hands-free mode is off on launch after an upgrade. Run the [physical protocol](TESTING.md) on the same APK. Stop distribution on unintended actions or a microphone that survives shutdown. Disable the accessibility service and remove the test build before reinstalling a previously trusted version if needed. Removing Voice deletes its local settings and extracted speech model.
+Test first install and upgrade separately. Confirm hands-free mode is off on launch after an upgrade. Run the [physical protocol](TESTING.md) on the same APK. Stop distribution on unintended actions or a microphone that survives shutdown. Disable the accessibility service and remove the test build before reinstalling a previously trusted version if needed. Removing Voice deletes its local settings, encrypted favorites and extracted speech model.
 
 ## Before proposing upstream
 

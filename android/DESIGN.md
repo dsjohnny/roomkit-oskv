@@ -21,19 +21,31 @@
 | Dispatch | No microphone input | Consume once and recheck the target before sending an action |
 | Stopped | No capture | Require a new explicit start |
 
-[SpokenCue](voice/src/main/java/io/github/dsjohnny/oskv/SpokenCue.kt) uses fixed French phrases with an installed offline voice, or a short tone. It does not read arbitrary UI text through the speaker. The original tap-to-speak route still uses the platform speech recognizer. Touching the bubble ends a hands-free session before switching inputs.
+[SpokenCue](voice/src/main/java/io/github/dsjohnny/oskv/SpokenCue.kt) uses fixed French phrases and locally formatted time, date and battery values with an installed offline voice, or a short tone. It does not read arbitrary UI text through the speaker. The original tap-to-speak route still uses the platform speech recognizer. Touching the bubble ends a hands-free session before switching inputs.
 
-[SpokenReview](voice/src/main/java/io/github/dsjohnny/oskv/SpokenReview.kt) accepts an isolated “Oui” for ordinary actions. Searches require “Je confirme” or “Oui je confirme”. A tap in another app or a dictation can be rejected by voice but cannot be approved by voice. A review expires on the earlier of the spoken deadline and the overall proposal deadline. Two consecutive failed commands return to standby to limit retries in a noisy room. The microphone stays off during dispatch. A manual decision consumes the same proposal as a spoken one.
+[SpokenReview](voice/src/main/java/io/github/dsjohnny/oskv/SpokenReview.kt) accepts an isolated “Oui” for ordinary actions. Searches, calls, SMS drafts, timers, alarms and route previews require “Je confirme” or “Oui je confirme”. A tap in another app or a dictation can be rejected by voice but cannot be approved by voice. A review expires on the earlier of the spoken deadline and the overall proposal deadline. Two consecutive failed commands return to standby to limit retries in a noisy room. The microphone stays off during dispatch. A manual decision consumes the same proposal as a spoken one.
 
 ## One command, one decision
 
 1. [OskvService](voice/src/main/java/io/github/dsjohnny/oskv/OskvService.kt) removes the bubble, records the focused app window ID and starts a fresh session. The input activity has a separate task affinity and is private to the app.
 2. [VoiceInputActivity](voice/src/main/java/io/github/dsjohnny/oskv/VoiceInputActivity.kt) requests microphone permission for speech only. It accepts a final transcript or typed command. Interrupting the activity cancels the request. Late results cannot complete a newer session.
-3. [VoiceCommand](voice/src/main/java/io/github/dsjohnny/oskv/VoiceCommand.kt) recognizes a finite grammar. Dictation and search payloads are data. The dispatcher consults both desktop control vocabularies for stop phrases and labels requiring manual action.
+3. [VoiceCommand](voice/src/main/java/io/github/dsjohnny/oskv/VoiceCommand.kt) recognizes a finite grammar. Dictation, message and search payloads are data. The dispatcher consults both desktop control vocabularies for stop phrases and labels requiring manual action.
 4. App launches resolve a unique launcher activity. Back, scroll, tap and dictation require the original focused window after input. [ScreenActions](voice/src/main/java/io/github/dsjohnny/oskv/ScreenActions.kt) resolves a single semantic target for the last three. Home and Recents are global Android actions.
 5. [GestureReview](app/src/main/java/io/github/dsjohnny/oskv/GestureReview.kt) binds an ID, a description and a monotonic deadline. The bubble requires touch review by default. Hands-free uses the answer policy above. Quick mode skips the prompt only for launches, navigation, media and scrolling. Stopping and opening help do not need approval.
 6. After dismissing the review overlay, the dispatcher checks lock state, expiry and window identity. The [JNI adapter](voice/native/bridge.rs) uses [OSKV GestureTurn](../desktop/src/intent.rs) to allow one claim for the current turn. Only numeric identifiers cross JNI. An app launch checks the resolved component again. A semantic gesture rechecks the visible app, tree revision and target before calling Android's accessibility action.
 7. Cancellation, locking, a configuration change or service disconnection discards pending state. There is no automatic retry of a dispatched action.
+
+## Calls and drafts
+
+[Communication](voice/src/main/java/io/github/dsjohnny/oskv/Communication.kt) recognizes a complete alias or an unambiguous supported dial string. It rejects service codes and short numbers. [VoiceContacts](voice/src/main/java/io/github/dsjohnny/oskv/VoiceContacts.kt) uses an atomic, AES-GCM encrypted file in private non-backup storage with a key in Android Keystore. Matching uses the whole normalized alias. A favorite stores a snapshot of a selected number. Edits in the system address book do not update this snapshot.
+
+A hands-free SMS request without a body resolves the target before asking for the message. The next utterance is data or a cancellation, never a new command. A timeout discards the turn. New text requires a fresh review with the same recipient. A previously captured answer cannot approve it.
+
+[PhoneActions](voice/src/main/java/io/github/dsjohnny/oskv/PhoneActions.kt) snapshots the recipient, opt-in and action. The receiver must be an exported activity in the current default phone or SMS app. After approval, the service ends capture, rechecks the selection and rejects a changed target, component or action. Literal numbers use the dialer. Only eligible, opted-in favorites with call permission can use Android Telecom to request an immediate call. An approval can incur charges. The voice is not authenticated. The call prompt does not speak the name, so read the number before accepting.
+
+SMS uses [ACTION_SENDTO](https://developer.android.com/guide/components/intents-common#Messaging) with a single smsto URI and a separate message extra. The app cannot send messages itself. Generic screen actions exclude the default dialer and SMS app and common communication package names. Voice never reads back a draft. The receiving app may keep drafts and call history.
+
+[DailyActions](voice/src/main/java/io/github/dsjohnny/oskv/DailyActions.kt) rechecks the Clock or Maps component before dispatch. Android handles alarm and timer requests with the Clock UI requested. A Maps URL includes only the route API version and reviewed destination. Local device questions perform no external action and require no review.
 
 ## Trust boundaries
 

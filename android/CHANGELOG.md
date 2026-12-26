@@ -6,6 +6,13 @@ Android builds use their own version sequence. See the [desktop changelog](../CH
 
 See the [roadmap and acceptance criteria](ROADMAP.md). No physical device is listed as verified yet.
 
+## 0.2.0-alpha03 - 2026-12-26
+
+* Create encrypted voice favorites by hand or pick one phone number. Default to the dialer. Direct calling requires a separate opt-in per eligible French favorite, Android call permission and explicit approval on every request.
+* Dictate an SMS in one or two utterances. Check the name, number and message before opening a draft. Sending stays in the SMS app. Stop hands-free listening before phone and SMS handoff.
+* Set timers and alarms through Clock and preview directions in Google Maps after review. Ask for the time, date or battery level locally.
+* Extend tests for ambiguous names, numbers, opt-in, message boundaries, review and clock parsing. Check the favorites screen on an emulator without granting call permission. Physical S10 acceptance remains open.
+
 ## 0.2.0-alpha02 - 2026-12-26
 
 This is a test build for an unlocked 64-bit phone. It keeps both the floating microphone and keyboard from alpha 1.
