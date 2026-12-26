@@ -1,39 +1,62 @@
-# OSKV for Android
+# OSKV Voice for Android
 
-An unofficial experiment in reviewing a proposed tap on a phone. The demo asks you to favorite a sample note. It changes the star in the preview only after you approve. English and French follow the device language.
+An experimental Android contribution to [RoomKit OSKV](https://github.com/roomkit-live/roomkit-oskv). Tap the floating microphone on an unlocked phone, say **« Ouvre la calculatrice »** and check the proposed action. Touch **Approve** to open the calculator. Each command starts with a new tap.
 
-This is the first step towards a mobile contribution to [RoomKit OSKV](https://github.com/roomkit-live/roomkit-oskv). The app runs offline, with no account, model, microphone, screen capture, network permission or accessibility service. It has no access to other apps. **Voice commands and live control are future work.**
+The Android client uses OSKV's [Rust gesture guard](../desktop/src/intent.rs) and [control vocabularies](../desktop/i18n), Android speech recognition and a small set of explicit commands. It works without a desktop, model server or API key. It cannot plan multi-step tasks or understand a screenshot.
 
-## Run the demo
+## Try Voice on a spare phone
 
-Use a test device with Android 9 (API 28) or later, or an emulator. Start with **Propose a gesture**. Check the note title, then choose **Approve** or **Cancel**. To see why approvals expire, try **Simulate a target change** while a proposal is pending. The other note must stay unstarred.
+Use a 64-bit ARM phone running Android 9 or later, or an x86_64 emulator. A Galaxy S10 is the first physical test target. See the [device checklist](TESTING.md) for what still needs verification on One UI.
 
-The [device checklist](TESTING.md) covers timeouts, interruptions, language and layout. Support on any particular model is provisional until that checklist has been run.
+1. Install `voice-debug.apk` from your own build or a trusted [Android workflow](https://github.com/dsjohnny/roomkit-oskv/actions/workflows/android.yml?query=branch%3Afeat%2Fandroid) artifact. Choose a successful run. This is a debug build of `io.github.dsjohnny.oskv.voice`. Different signing keys require uninstalling the previous Voice build first, which resets its settings.
+2. Open **OSKV Voice** and tap **Set up voice control**. Read the disclosure. If you accept, find **OSKV Voice** under installed services or apps in Android Accessibility and enable it. Return to the app. No root, USB debugging or separate overlay permission is required.
+3. Leave **Review every action** enabled. French is the default speech language even on an English phone. Change the speech language in Voice if needed. The interface follows the phone's language.
+4. Tap the bubble, grant microphone access while using the app and wait for the listening prompt. Speak one command. Check the target and choose **Approve** or **Cancel** within 30 seconds. Drag the bubble to move it. Long-press it to type instead.
+5. Say **Stop** during a new listening session to pause the bubble. Open Voice and choose **Show bubble** to resume. To revoke access, disable the service in Android Accessibility.
+
+## Commands
+
+| Français | English | Scope |
+| --- | --- | --- |
+| Ouvre la calculatrice | Open Calculator | One launcher entry with a matching label or known alias |
+| Ouvre les paramètres | Open settings | Open the system settings page |
+| Écran d’accueil, Retour, Applications récentes | Home, Back, Recent apps | Say one navigation command |
+| Descends, Remonte | Scroll down, Scroll up | One supported scroll area |
+| Appuie sur Détails | Tap Details | One visible, enabled control with that exact label |
+| Écris bonjour | Type hello | A selected, empty, editable field |
+| Recherche météo Paris | Search for Paris weather | Open a Google query in a browser |
+| Aide, Stop | Help, Stop | Show Voice or pause the bubble |
+
+Unchecking **Review every action** lets app launches, navigation and scrolling run immediately. Taps, dictation and web searches always require touch approval. Some controls are reserved for manual input. Ambiguous names, changing screens, complex views and apps without accessible labels can prevent a command from running. Avoid personal accounts, sensitive data and consequential actions on this test build.
+
+## Privacy and permissions
+
+Enabling the accessibility service lets Voice inspect visible app controls and perform actions. A pause hides the bubble and cancels pending work. Android keeps the service enabled until you turn it off. Voice stores preferences, but no screen recordings, command history or audio files.
+
+The only requested app permission is `RECORD_AUDIO`. The app has no Internet permission. The system speech provider can send audio off the device. **On-device speech only** requires Android 12 or later and a compatible recognizer with the selected language installed. If unavailable, Voice offers the keyboard and does not retry online. Your keyboard, the receiving application and the browser have their own data policies. An approved search shares the query with the browser and Google.
 
 ## Build from a clean checkout
 
-Use a JDK 17 or 21, the Android SDK platform 36, Build Tools 35.0.0 and Android SDK Platform Tools. Set `ANDROID_HOME` to the SDK path or open the `android` directory in Android Studio. Gradle 8.13 is pinned with a distribution checksum. The first build downloads dependencies. The desktop Rust workspace is independent.
-
-From the repository root, run these commands. On Windows, use `gradlew.bat` in place of `./gradlew`.
+Use Linux x86_64 with JDK 17 or 21, the Android SDK command-line tools, `ANDROID_HOME`, Rustup and a host C linker. The build script also includes a macOS host path. The repository pins [Rust](../rust-toolchain.toml) and the Gradle wrapper. Run from the repository root with the SDK tools on your path.
 
 ```sh
+sdkmanager "platforms;android-36" "build-tools;35.0.0" "platform-tools" "ndk;28.2.13676358"
+rustup toolchain install
+rustup target add aarch64-linux-android x86_64-linux-android
 cd android
-./gradlew :app:testDebugUnitTest :app:lintDebug :app:assembleDebug
-adb install -r app/build/outputs/apk/debug/app-debug.apk
+./gradlew :voice:testDebugUnitTest :voice:lintDebug :voice:assembleDebug
 ```
 
-You can also install the debug APK directly on your test phone. The application ID is `io.github.dsjohnny.oskv.demo`. A build signed with a different debug key requires uninstalling the previous demo first. No saved notes or credentials are involved.
+The APK is at `voice/build/outputs/apk/debug/voice-debug.apk`. Transfer it to the test device or run `adb install -r voice/build/outputs/apk/debug/voice-debug.apk` with a single authorized test device connected. The native build compiles two Android libraries, a host library for JVM tests and the upstream Rust tests. Set `ANDROID_NDK_HOME` if the NDK is installed outside the SDK.
 
-The [Android workflow](../.github/workflows/android.yml) checks the wrapper, runs tests and lint, assembles the APK, verifies its signature and rejects APKs that request permissions. It keeps the debug APK and SHA-256 checksum for seven days. It does not publish releases or run device tests.
+## Offline demo and automated checks
 
-## How it works
+The separate **OSKV Demo** package, `io.github.dsjohnny.oskv.demo`, has no permissions. It works offline and changes only a sample note. It can coexist with Voice. From the `android` directory, run `./gradlew :app:testDebugUnitTest :app:lintDebug :app:assembleDebug` to build it without Rust or the NDK.
 
-The activity displays one proposal at a time. [GestureReview](app/src/main/java/io/github/dsjohnny/oskv/GestureReview.kt) binds an ID, a target and a monotonic timestamp to that proposal. A matching request consumes it, even if the target has changed. A delayed response with an old ID cannot act on a newer request. Leaving the activity cancels the gesture. The 30 second window mirrors [OSKV's session policy](../desktop/src/session.rs).
-
-This Kotlin experiment uses synthetic targets. It does not link the desktop binary or reproduce its full safety policy. A string comparison is sufficient only inside this demo. The [integration plan](DESIGN.md) describes the boundary for live actions.
+The [workflow](../.github/workflows/android.yml) builds both debug apps, checks signatures, permissions and native libraries, and exercises the service on a disposable Android 12 emulator. The downloadable archive contains the two APKs and SHA256SUMS for seven days. The test-only recognition service is excluded. No release is published. See [design](DESIGN.md) and [testing](TESTING.md) for coverage and limitations.
 
 ## Contributing
 
-Follow the repository [contribution guide](../CONTRIBUTING.md) and [security policy](../SECURITY.md). Write code, documentation and tests in English. Update both resource sets for UI changes. Use fictitious content and keep keys, keystores, personal screenshots and raw logs out of commits. State which tests ran, what is unverified and whether a change affects permissions, data collection or consent.
+Follow the repository [contribution guide](../CONTRIBUTING.md) and [security policy](../SECURITY.md). Update English and French UI resources together. Keep keystores, personal screenshots and raw logs out of commits. Explain any changes to permissions, cancellation, consent or data flow. Report tests run and outstanding device checks.
 
 OSKV is maintained by Sylvain Boily and the RoomKit project. This fork is an independent contribution under the repository's [MIT license](../LICENSE). The Gradle wrapper is distributed under [Apache 2.0](https://github.com/gradle/gradle/blob/v8.13.0/LICENSE).
