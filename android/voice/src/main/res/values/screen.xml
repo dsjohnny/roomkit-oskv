@@ -6,6 +6,7 @@
     <string name="screen_complex">There is too much content to verify the target. Open a simpler view.</string>
     <string name="screen_ambiguous">More than one control matches. Make the target unambiguous and try again.</string>
     <string name="screen_no_button">No visible button matches that exact label.</string>
+    <string name="screen_ordinal">Cannot identify this button by position. Try its exact name.</string>
     <string name="screen_no_scroll">No visible area can scroll in that direction.</string>
     <string name="screen_need_field">Select an empty, editable text field first.</string>
     <string name="screen_not_empty">The selected field already contains text. Nothing will be replaced.</string>

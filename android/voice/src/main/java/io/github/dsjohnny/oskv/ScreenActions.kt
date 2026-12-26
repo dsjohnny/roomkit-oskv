@@ -2,6 +2,7 @@ package io.github.dsjohnny.oskv
 
 import android.accessibilityservice.AccessibilityService
 import android.app.KeyguardManager
+import android.graphics.Rect
 import android.os.Build
 import android.os.Bundle
 import android.os.PowerManager
@@ -17,6 +18,12 @@ sealed class ScreenResult {
     data class Ready(val app: String, val label: String, val execute: () -> Boolean) : ScreenResult()
     data class Failure(val message: String) : ScreenResult()
 }
+
+/** Bounds determine reading order only. Dispatch always uses the same labelled node. */
+internal data class VisibleButton(
+    val index: Int, val label: String?, val enabled: Boolean,
+    val left: Int, val top: Int, val right: Int, val bottom: Int
+)
 
 /** Additional exclusions for the supervised prototype. These cannot classify every sensitive app. */
 internal object ScreenGuard {
@@ -51,6 +58,30 @@ internal object ScreenGuard {
 
     fun empty(text: CharSequence?, showingHint: Boolean, hint: CharSequence?): Boolean =
         text.isNullOrEmpty() || (showingHint && text.toString() == hint?.toString())
+
+    fun buttonLabel(text: CharSequence?, description: CharSequence?): String? {
+        val labels = listOfNotNull(text, description).map { it.toString().trim() }.filter { it.isNotBlank() }
+        if (labels.any { it.length > 160 || !validDisplayText(it) }) return null
+        val key = labels.map(::normalizeVoice).distinct().singleOrNull() ?: return null
+        return labels.firstOrNull()?.takeIf { key.isNotEmpty() }
+    }
+
+    fun ordinal(buttons: List<VisibleButton>, position: Int): VisibleButton? {
+        if (position !in 1..2 || buttons.any { it.right <= it.left || it.bottom <= it.top }) return null
+        val ordered = buttons.sortedWith(compareBy({ it.top }, { it.left }))
+        val target = ordered.getOrNull(position - 1) ?: return null
+        // Never skip an unlabelled or disabled target to choose the next button.
+        if (!target.enabled || target.label == null) return null
+        val key = normalizeVoice(target.label)
+        if (ordered.count { it.label?.let(::normalizeVoice) == key } != 1) return null
+        for ((i, button) in ordered.take(position).withIndex()) {
+            for (next in ordered.drop(i + 1)) {
+                if (next.top >= button.bottom) break
+                if (next.top != button.top || next.left < button.right) return null
+            }
+        }
+        return target
+    }
 }
 
 /** Resolve one semantic action on the foreground app. The service owns the approval UI. */
@@ -188,7 +219,29 @@ class ScreenActions(private val service: AccessibilityService) {
         }
     }
 
+    private fun ordinalButton(nodes: List<ScreenNode>, position: Int): Match {
+        val buttons = nodes.mapIndexedNotNull { index, entry ->
+            val node = entry.info
+            if (!node.isVisibleToUser) return@mapIndexedNotNull null
+            when (node.className?.toString()) {
+                "android.widget.Button", "android.widget.ImageButton" -> Unit
+                else -> return@mapIndexedNotNull null
+            }
+            val bounds = Rect().also(node::getBoundsInScreen)
+            VisibleButton(
+                index, ScreenGuard.buttonLabel(node.text, node.contentDescription),
+                node.isEnabled && node.isClickable && Action.ACTION_CLICK in node.actionList,
+                bounds.left, bounds.top, bounds.right, bounds.bottom
+            )
+        }
+        val selected = ScreenGuard.ordinal(buttons, position) ?: throw Rejected(R.string.screen_ordinal)
+        return Match(selected.index, selected.label ?: unavailable(), Action.ACTION_CLICK.id)
+    }
+
     private fun resolve(nodes: List<ScreenNode>, command: VoiceCommand): Match {
+        if (command is VoiceCommand.Tap && command.ordinal != null) {
+            return ordinalButton(nodes, command.ordinal)
+        }
         val needle = (command as? VoiceCommand.Tap)?.label?.let(::normalizeVoice)
         val matches = mutableMapOf<Int, Match>()
         for ((index, entry) in nodes.withIndex()) {

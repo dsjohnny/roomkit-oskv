@@ -1,14 +1,17 @@
 package io.github.dsjohnny.oskv
 
+import android.app.SearchManager
 import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
+import android.content.pm.PackageManager
 import android.net.Uri
 import android.provider.Settings
 
 internal data class LaunchTarget(val key: String, val label: String, val app: String, val activity: String)
 
 internal object Launcher {
+    private const val YOUTUBE = "com.google.android.youtube"
     private val aliases = mapOf(
         "com.sec.android.app.popupcalculator" to listOf("calculatrice", "calculette", "calculator"),
         "com.google.android.calculator" to listOf("calculatrice", "calculette", "calculator"),
@@ -16,7 +19,7 @@ internal object Launcher {
         "com.sec.android.app.camera" to listOf("camera", "appareil photo", "photo"),
         "com.samsung.android.app.notes" to listOf("notes", "samsung notes"),
         "com.sec.android.app.clockpackage" to listOf("horloge", "clock"),
-        "com.google.android.youtube" to listOf("youtube", "you tube"),
+        YOUTUBE to listOf("youtube", "you tube"),
         "com.google.android.apps.maps" to listOf("maps", "google maps", "cartes"),
         "com.android.chrome" to listOf("chrome", "google chrome"),
         "com.whatsapp" to listOf("whatsapp", "whats app"),
@@ -66,12 +69,39 @@ internal object Launcher {
         }
     }
 
-    fun search(context: Context, query: String): ScreenResult {
+    fun search(context: Context, query: String, youtube: Boolean = false): ScreenResult {
+        if (youtube) return youtubeSearch(context, query)
         val address = Uri.Builder().scheme("https").authority("www.google.com")
             .appendPath("search").appendQueryParameter("q", query).build()
         return ScreenResult.Ready("www.google.com", query) {
             start(context, Intent(Intent.ACTION_VIEW, address).addCategory(Intent.CATEGORY_BROWSABLE))
         }
+    }
+
+    @Suppress("DEPRECATION")
+    private fun youtubeSearch(context: Context, query: String): ScreenResult {
+        // Never send a YouTube request to a generic search provider or a third-party handler.
+        val address = Uri.Builder().scheme("https").authority("www.youtube.com")
+            .appendPath("results").appendQueryParameter("search_query", query).build()
+        val options = listOf(
+            Intent("com.google.android.gms.actions.SEARCH_ACTION").putExtra(SearchManager.QUERY, query),
+            Intent(Intent.ACTION_VIEW, address).addCategory(Intent.CATEGORY_BROWSABLE)
+        )
+        val manager = context.packageManager
+        for (intent in options) {
+            intent.setPackage(YOUTUBE)
+            val activity = manager.resolveActivity(intent, PackageManager.MATCH_DEFAULT_ONLY)
+                ?.activityInfo ?: continue
+            if (activity.packageName != YOUTUBE || !activity.enabled || !activity.exported) continue
+            val target = ComponentName(YOUTUBE, activity.name)
+            return ScreenResult.Ready(YOUTUBE, query) {
+                val current = manager.resolveActivity(intent, PackageManager.MATCH_DEFAULT_ONLY)
+                    ?.activityInfo
+                current != null && current.packageName == YOUTUBE && current.name == target.className &&
+                    current.enabled && current.exported && start(context, Intent(intent).setComponent(target))
+            }
+        }
+        return ScreenResult.Failure(context.getString(R.string.control_youtube_missing))
     }
 
     fun start(context: Context, intent: Intent): Boolean = try {

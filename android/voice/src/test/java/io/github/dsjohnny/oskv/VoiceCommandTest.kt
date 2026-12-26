@@ -39,7 +39,7 @@ class VoiceCommandTest {
     @Test fun navigationUsesCompletePhrases() {
         expect(VoiceCommand.Home, "écran d’accueil", "accueil", "Go home")
         expect(VoiceCommand.Back, "retour", "back", "GO BACK")
-        expect(VoiceCommand.Recents, "applications récentes", "applis récentes", "recent apps")
+        expect(VoiceCommand.Recents, "applications récentes", "application récente", "applis récentes", "recent apps")
         expect(VoiceCommand.Help, "Aide", "Help!")
     }
 
@@ -67,6 +67,34 @@ class VoiceCommandTest {
         expect(VoiceCommand.Search("météo à Lyon"), "recherche météo à Lyon")
         expect(VoiceCommand.Search("RoomKit OSKV"), "Search for RoomKit OSKV", "search RoomKit OSKV")
         expect(VoiceCommand.Search("C++"), "cherche C++")
+    }
+
+    @Test fun youtubeQueriesKeepTheirDestinationAndLiteralPayload() {
+        expect(VoiceCommand.Search("Été & Jazz", youtube = true),
+            "Recherche sur YouTube Été & Jazz", "cherche Été & Jazz sur You Tube",
+            "Search YouTube for Été & Jazz", "search for Été & Jazz on YouTube")
+        expect(VoiceCommand.Search("C++", youtube = true), "recherche sur you tube C++")
+        expect(VoiceCommand.Search("YouTubers"), "Search YouTubers")
+        expect(VoiceCommand.Dictate("recherche sur YouTube jazz"), "Écris recherche sur YouTube jazz")
+        reject("recherche sur YouTube", "search YouTube for", "recherche sur YouTube ?")
+    }
+
+    @Test fun mediaCommandsAreWholePhrasesAndPauseAloneStillStopsVoice() {
+        expect(VoiceCommand.Media(MediaAction.VOLUME_UP), "Monte le volume !", "montez le volume", "augmente le son", "Volume up")
+        expect(VoiceCommand.Media(MediaAction.VOLUME_DOWN), "Baisse le son", "volume down")
+        expect(VoiceCommand.Media(MediaAction.PAUSE), "Mets la vidéo en pause", "mais la vidéo en pause", "pause playback")
+        expect(VoiceCommand.Media(MediaAction.RESUME), "Reprends la lecture", "resume playback")
+        expect(VoiceCommand.Stop, "pause")
+        reject("ne baisse pas le son", "mets en pause puis retourne", "turn up the volume and play",
+            "montre le volume", "mais sans pause")
+    }
+
+    @Test fun ordinalCommandsOnlyApplyToExplicitButtons() {
+        expect(VoiceCommand.Tap("", 1), "Appuie sur le premier bouton", "tap on the first button")
+        expect(VoiceCommand.Tap("", 2), "clique sur le deuxième bouton", "tap second button")
+        expect(VoiceCommand.Tap("le premier"), "appuie sur le premier")
+        expect(VoiceCommand.Tap("la premiere video"), "clique sur la première vidéo")
+        reject("tap the first button and the second button")
     }
 
     @Test fun stopIsNeverAnApproval() {

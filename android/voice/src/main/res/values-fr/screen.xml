@@ -6,6 +6,7 @@
     <string name="screen_complex">Le contenu est trop volumineux pour vérifier la cible. Ouvre une vue plus simple.</string>
     <string name="screen_ambiguous">Plusieurs éléments correspondent. Isole la cible et réessaie.</string>
     <string name="screen_no_button">Aucun bouton visible ne porte exactement ce libellé.</string>
+    <string name="screen_ordinal">Impossible d’identifier ce bouton par sa position. Essaie son nom exact.</string>
     <string name="screen_no_scroll">Aucune zone visible ne permet de défiler dans cette direction.</string>
     <string name="screen_need_field">Sélectionne d’abord un champ de texte vide et modifiable.</string>
     <string name="screen_not_empty">Le champ sélectionné contient déjà du texte. Rien ne sera remplacé.</string>

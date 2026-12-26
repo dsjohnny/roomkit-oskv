@@ -11,6 +11,14 @@
     <string name="control_open">Open this app?</string>
     <string name="control_tap">Tap this control?</string>
     <string name="control_search">Send this search to Google?</string>
+    <string name="control_youtube">Send this search to YouTube?</string>
+    <string name="control_youtube_missing">The YouTube app cannot open this search. Check that the app is installed and enabled.</string>
+    <string name="control_media">Confirm media control?</string>
+    <string name="control_media_unavailable">Media controls are unavailable during a call or when the volume is fixed.</string>
+    <string name="control_volume_up">Raise media volume by one step</string>
+    <string name="control_volume_down">Lower media volume by one step</string>
+    <string name="control_media_pause">Ask the current player to pause</string>
+    <string name="control_media_resume">Ask the current player to resume</string>
     <string name="control_dictate">Type this text?</string>
     <string name="control_down">Scroll down?</string>
     <string name="control_up">Scroll up?</string>

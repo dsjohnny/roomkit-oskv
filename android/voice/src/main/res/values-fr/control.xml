@@ -11,6 +11,14 @@
     <string name="control_open">Ouvrir cette application ?</string>
     <string name="control_tap">Appuyer sur ce bouton ?</string>
     <string name="control_search">Envoyer cette recherche à Google ?</string>
+    <string name="control_youtube">Envoyer cette recherche à YouTube ?</string>
+    <string name="control_youtube_missing">YouTube ne peut pas ouvrir cette recherche. Vérifie que l’application est installée et activée.</string>
+    <string name="control_media">Confirmer la commande multimédia ?</string>
+    <string name="control_media_unavailable">Commande indisponible pendant un appel ou si le volume est fixe.</string>
+    <string name="control_volume_up">Augmenter le volume multimédia d’un cran</string>
+    <string name="control_volume_down">Baisser le volume multimédia d’un cran</string>
+    <string name="control_media_pause">Demander au lecteur actuel de mettre la lecture en pause</string>
+    <string name="control_media_resume">Demander au lecteur actuel de reprendre la lecture</string>
     <string name="control_dictate">Saisir ce texte ?</string>
     <string name="control_down">Défiler vers le bas ?</string>
     <string name="control_up">Défiler vers le haut ?</string>
