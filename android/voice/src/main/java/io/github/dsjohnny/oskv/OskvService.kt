@@ -210,13 +210,14 @@ class OskvService : AccessibilityService() {
         val mandatory = command is VoiceCommand.Search || command is VoiceCommand.Tap ||
             command is VoiceCommand.Dictate
         val window = if (needsWindow) before else null
-        propose(session, window, title, detail, mandatory, SpokenReview.kindFor(command), proposed.execute)
+        propose(session, window, title, detail, mandatory, command, proposed.execute)
     }
 
     private fun propose(
         session: Long, window: Int?, title: String, detail: String,
-        mandatory: Boolean, kind: SpokenReview.Kind, action: () -> Boolean
+        mandatory: Boolean, command: VoiceCommand, action: () -> Boolean
     ) {
+        val kind = SpokenReview.kindFor(command)
         val id = review.propose(detail, SystemClock.elapsedRealtime())
         pendingWindow = window
         var decided = false
@@ -252,7 +253,7 @@ class OskvService : AccessibilityService() {
             idle(getString(R.string.control_overlay))
             return
         }
-        local?.review(kind) { approved -> if (approved) dispatch() else cancel() }
+        local?.review(command) { approved -> if (approved) dispatch() else cancel() }
         handler.postDelayed({
             if (turn == session) idle(getString(R.string.control_expired))
         }, GestureReview.TIMEOUT_MS)

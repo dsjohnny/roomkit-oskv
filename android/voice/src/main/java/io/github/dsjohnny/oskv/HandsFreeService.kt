@@ -39,6 +39,7 @@ internal class HandsFreeService : Service() {
     private var question: SpokenReview? = null
     private var respond: ((Boolean) -> Unit)? = null
     private var serial = 0L
+    private var retrying = false
     var status = R.string.hf_loading
         private set
 
@@ -138,6 +139,7 @@ internal class HandsFreeService : Service() {
     private fun standby() {
         if (!usable()) return
         pauseCapture()
+        retrying = false
         capture(Mode.WAKE, R.string.hf_waiting)
     }
 
@@ -185,15 +187,12 @@ internal class HandsFreeService : Service() {
         }
     }
 
-    fun review(kind: SpokenReview.Kind, answer: (Boolean) -> Unit) {
+    fun review(command: VoiceCommand, answer: (Boolean) -> Unit) {
         if (!usable()) return
         pauseCapture()
         val token = serial
-        val line = when (kind) {
-            SpokenReview.Kind.SEARCH -> Prompt.SEARCH
-            SpokenReview.Kind.TOUCH -> Prompt.TOUCH
-            SpokenReview.Kind.ORDINARY -> Prompt.REVIEW
-        }
+        val kind = SpokenReview.kindFor(command)
+        val line = Prompt.forCommand(command)
         respond = answer
         show(R.string.hf_review)
         cue?.say(line) {
@@ -224,6 +223,9 @@ internal class HandsFreeService : Service() {
 
     fun completed(failed: Boolean, cancelled: Boolean) {
         if (!usable()) return
+        // Avoid keeping a conversation alive indefinitely on background speech.
+        if (failed && retrying) return standby()
+        retrying = failed
         pauseCapture()
         val token = serial
         // Allow a foreground transition to settle before recording a fresh target.

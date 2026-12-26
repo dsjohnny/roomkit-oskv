@@ -23,7 +23,7 @@
 
 [SpokenCue](voice/src/main/java/io/github/dsjohnny/oskv/SpokenCue.kt) uses fixed French phrases with an installed offline voice, or a short tone. It does not read arbitrary UI text through the speaker. The original tap-to-speak route still uses the platform speech recognizer. Touching the bubble ends a hands-free session before switching inputs.
 
-[SpokenReview](voice/src/main/java/io/github/dsjohnny/oskv/SpokenReview.kt) accepts an isolated “Oui” for ordinary actions. Searches require “Je confirme” or “Oui je confirme”. A tap in another app or a dictation can be rejected by voice but cannot be approved by voice. A review expires on the earlier of the spoken deadline and the overall proposal deadline. The microphone stays off during dispatch. A manual decision consumes the same proposal as a spoken one.
+[SpokenReview](voice/src/main/java/io/github/dsjohnny/oskv/SpokenReview.kt) accepts an isolated “Oui” for ordinary actions. Searches require “Je confirme” or “Oui je confirme”. A tap in another app or a dictation can be rejected by voice but cannot be approved by voice. A review expires on the earlier of the spoken deadline and the overall proposal deadline. Two consecutive failed commands return to standby to limit retries in a noisy room. The microphone stays off during dispatch. A manual decision consumes the same proposal as a spoken one.
 
 ## One command, one decision
 

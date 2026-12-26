@@ -15,10 +15,45 @@ internal class SpokenCue(context: Context) {
         READY("Je t'écoute."),
         NEXT("Et ensuite ?"),
         RETRY("Commande non reconnue. Réessaie."),
-        REVIEW("Vérifie l'action. Oui ou non ?"),
+        OPEN("Ouvrir cette application ?"),
+        CALCULATOR("Ouvrir la calculatrice ?"),
+        SETTINGS("Ouvrir les paramètres ?"),
+        YOUTUBE("Ouvrir YouTube ?"),
+        HOME("Retourner à l'accueil ?"),
+        BACK("Revenir en arrière ?"),
+        RECENTS("Afficher les applications récentes ?"),
+        DOWN("Faire défiler vers le bas ?"),
+        UP("Faire défiler vers le haut ?"),
+        LOUDER("Monter le volume ?"),
+        QUIETER("Baisser le volume ?"),
+        PAUSE("Mettre en pause ?"),
+        RESUME("Reprendre la lecture ?"),
         SEARCH("Vérifie la recherche. Dis je confirme, ou non."),
         TOUCH("Vérifie l'écran. Touche pour valider, ou dis non."),
-        CANCEL("Annulé. Et ensuite ?")
+        CANCEL("Annulé. Et ensuite ?");
+
+        companion object {
+            fun forCommand(command: VoiceCommand): Prompt = when (command) {
+                is VoiceCommand.Search -> SEARCH
+                is VoiceCommand.Open -> when (command.app) {
+                    "calculatrice", "calculette", "calculator" -> CALCULATOR
+                    "reglages", "parametres", "parametres du telephone", "settings" -> SETTINGS
+                    "youtube", "you tube" -> YOUTUBE
+                    else -> OPEN
+                }
+                VoiceCommand.Home -> HOME
+                VoiceCommand.Back -> BACK
+                VoiceCommand.Recents -> RECENTS
+                is VoiceCommand.Scroll -> if (command.down) DOWN else UP
+                is VoiceCommand.Media -> when (command.action) {
+                    MediaAction.VOLUME_UP -> LOUDER
+                    MediaAction.VOLUME_DOWN -> QUIETER
+                    MediaAction.PAUSE -> PAUSE
+                    MediaAction.RESUME -> RESUME
+                }
+                is VoiceCommand.Tap, is VoiceCommand.Dictate, VoiceCommand.Stop, VoiceCommand.Help -> TOUCH
+            }
+        }
     }
 
     private val main = Handler(Looper.getMainLooper())

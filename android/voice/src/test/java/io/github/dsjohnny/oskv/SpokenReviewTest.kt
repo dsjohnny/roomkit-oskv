@@ -8,6 +8,15 @@ import org.junit.Test
 class SpokenReviewTest {
     private fun review(kind: Kind = Kind.ORDINARY) = SpokenReview(7L, kind, 120L)
 
+    @Test fun cuesDescribeTheActionWithoutReadingPrivateData() {
+        val prompts = SpokenCue.Prompt
+        assertEquals(SpokenCue.Prompt.CALCULATOR, prompts.forCommand(VoiceCommand.Open("calculatrice")))
+        assertEquals(SpokenCue.Prompt.OPEN, prompts.forCommand(VoiceCommand.Open("private app name")))
+        assertEquals(SpokenCue.Prompt.SEARCH, prompts.forCommand(VoiceCommand.Search("private terms")))
+        assertEquals(SpokenCue.Prompt.TOUCH, prompts.forCommand(VoiceCommand.Dictate("private text")))
+        assertEquals(SpokenCue.Prompt.LOUDER, prompts.forCommand(VoiceCommand.Media(MediaAction.VOLUME_UP)))
+    }
+
     @Test fun neverDispatchesTwice() {
         val proposal = review()
         assertEquals(Decision.ACCEPT, proposal.answer(7, "Oui !", 500))
