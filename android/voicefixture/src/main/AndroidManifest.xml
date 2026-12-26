@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <!-- Android checks audio attribution for recognition. The fixture never opens an audio device. -->
+    <uses-permission android:name="android.permission.RECORD_AUDIO" android:maxSdkVersion="31" />
+    <uses-feature android:name="android.hardware.microphone" android:required="false" />
+    <queries>
+        <package android:name="io.github.dsjohnny.oskv.voice" />
+    </queries>
+    <application
+        android:allowBackup="false"
+        android:label="OSKV CI speech fixture"
+        android:testOnly="true"
+        android:usesCleartextTraffic="false">
+        <service android:name=".FixtureRecognizer" android:exported="true">
+            <intent-filter>
+                <action android:name="android.speech.RecognitionService" />
+                <category android:name="android.intent.category.DEFAULT" />
+            </intent-filter>
+        </service>
+    </application>
+</manifest>

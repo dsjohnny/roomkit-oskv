@@ -1,11 +1,11 @@
-name: Android demo
+name: Android
 
 on:
   push:
     branches: [main, feat/android]
-    paths: ["android/**", ".github/workflows/android.yml"]
+    paths: ["android/**", "desktop/src/intent.rs", "desktop/i18n/*.controls.json", "rust-toolchain.toml", ".github/workflows/android.yml"]
   pull_request:
-    paths: ["android/**", ".github/workflows/android.yml"]
+    paths: ["android/**", "desktop/src/intent.rs", "desktop/i18n/*.controls.json", "rust-toolchain.toml", ".github/workflows/android.yml"]
   workflow_dispatch:
 
 permissions:
@@ -16,9 +16,9 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  demo:
+  android:
     runs-on: ubuntu-24.04
-    timeout-minutes: 25
+    timeout-minutes: 30
     defaults:
       run:
         working-directory: android
@@ -26,30 +26,48 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - name: Select JDK 17 and verify the Gradle wrapper
+      - name: Select JDK 17 and verify Gradle
         run: |
           echo "JAVA_HOME=$JAVA_HOME_17_X64" >> "$GITHUB_ENV"
           echo "$JAVA_HOME_17_X64/bin" >> "$GITHUB_PATH"
           echo "81a82aaea5abcc8ff68b3dfcb58b3c3c429378efd98e7433460610fecd7ae45f  gradle/wrapper/gradle-wrapper.jar" | sha256sum --check
-      - name: Test, lint and build
-        run: ./gradlew --no-daemon :app:testDebugUnitTest :app:lintDebug :app:assembleDebug
-      - name: Check signature and reject added permissions
+      - name: Prepare Rust, Android and the NDK
+        run: |
+          rustup show active-toolchain
+          rustup target add aarch64-linux-android x86_64-linux-android
+          if ! test -d "$ANDROID_HOME/ndk/28.2.13676358"; then sdkmanager "ndk;28.2.13676358"; fi
+          echo "ANDROID_NDK_HOME=$ANDROID_HOME/ndk/28.2.13676358" >> "$GITHUB_ENV"
+      - name: Test, lint and build both apps and the emulator fixture
+        run: |
+          ./gradlew --no-daemon :app:testDebugUnitTest :app:lintDebug :app:assembleDebug \
+            :voice:testDebugUnitTest :voice:lintDebug :voice:assembleDebug :voicefixture:assembleDebug
+      - name: Check signatures and permission allowlists
         run: |
           tools="$ANDROID_HOME/build-tools/35.0.0"
-          cd app/build/outputs/apk/debug
-          "$tools/apksigner" verify --verbose app-debug.apk
-          "$tools/aapt" dump permissions app-debug.apk > permissions.txt
-          cat permissions.txt
-          if grep -q 'uses-permission' permissions.txt; then
-            echo "The offline demo must not request permissions."
-            exit 1
-          fi
-          sha256sum app-debug.apk > app-debug.apk.sha256
+          mkdir -p packages
+          for name in app voice; do
+            file="$name/build/outputs/apk/debug/$name-debug.apk"
+            "$tools/apksigner" verify --verbose "$file"
+            "$tools/aapt" dump permissions "$file" > "$name-permissions.txt"
+            cat "$name-permissions.txt"
+            if [ "$name" = voice ]; then
+              test "$(grep -c 'uses-permission' "$name-permissions.txt")" -eq 1
+              grep -Fq "name='android.permission.RECORD_AUDIO'" "$name-permissions.txt"
+              unzip -Z1 "$file" | grep -Fx lib/arm64-v8a/liboskv_turn.so
+              unzip -Z1 "$file" | grep -Fx lib/x86_64/liboskv_turn.so
+            elif grep -q 'uses-permission' "$name-permissions.txt"; then
+              exit 1
+            fi
+            cp "$file" packages/
+          done
+          cd packages
+          sha256sum *.apk > SHA256SUMS
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: oskv-android-demo-${{ github.sha }}
-          path: |
-            android/app/build/outputs/apk/debug/app-debug.apk
-            android/app/build/outputs/apk/debug/app-debug.apk.sha256
+          name: oskv-android-${{ github.sha }}
+          path: android/packages/
           if-no-files-found: error
           retention-days: 7
+      - name: Run supervised gesture and speech tests on a disposable Android 12 emulator
+        timeout-minutes: 12
+        run: bash voice/scripts/emulator.sh

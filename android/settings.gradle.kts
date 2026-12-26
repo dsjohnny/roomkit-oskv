@@ -15,4 +15,4 @@ dependencyResolutionManagement {
 }
 
 rootProject.name = "oskv-android"
-include(":app", ":voice")
+include(":app", ":voice", ":voicefixture")
