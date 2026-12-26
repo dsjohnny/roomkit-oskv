@@ -1,13 +1,13 @@
 <resources>
     <string name="control_settings">Paramètres</string>
-    <string name="control_missing">Application introuvable. Utilisez son nom exact.</string>
-    <string name="control_ambiguous">Plusieurs applications correspondent. Ouvrez celle de votre choix manuellement.</string>
-    <string name="control_overlay">Impossible d’afficher les commandes. Ouvrez OSKV Voice et vérifiez le service d’accessibilité.</string>
-    <string name="control_unknown">Commande inconnue. Essayez « Ouvre la calculatrice » ou « Accueil ».</string>
+    <string name="control_missing">Application introuvable. Utilise son nom exact.</string>
+    <string name="control_ambiguous">Plusieurs applications correspondent. Ouvre celle de ton choix manuellement.</string>
+    <string name="control_overlay">Impossible d’afficher les commandes. Ouvre OSKV Voice et vérifie le service d’accessibilité.</string>
+    <string name="control_unknown">Commande inconnue. Essaie « Ouvre la calculatrice » ou « Accueil ».</string>
     <string name="control_home">Écran d’accueil</string>
     <string name="control_back">Retour</string>
     <string name="control_recents">Applications récentes</string>
-    <string name="control_manual">Action sensible. Touchez vous-même le bouton dans l’application.</string>
+    <string name="control_manual">Action sensible. Touche toi-même le bouton dans l’application.</string>
     <string name="control_open">Ouvrir cette application ?</string>
     <string name="control_tap">Appuyer sur ce bouton ?</string>
     <string name="control_search">Envoyer cette recherche à Google ?</string>
@@ -16,6 +16,6 @@
     <string name="control_up">Défiler vers le haut ?</string>
     <string name="control_navigation">Confirmer la navigation ?</string>
     <string name="control_stale">Action annulée. La cible a changé ou l’application a refusé la commande.</string>
-    <string name="control_expired">Les 30 secondes sont écoulées. Réessayez.</string>
-    <string name="control_paused">En pause. Ouvrez OSKV Voice pour réafficher le micro.</string>
+    <string name="control_expired">Les 30 secondes sont écoulées. Réessaie.</string>
+    <string name="control_paused">En pause. Ouvre OSKV Voice pour réafficher le micro.</string>
 </resources>

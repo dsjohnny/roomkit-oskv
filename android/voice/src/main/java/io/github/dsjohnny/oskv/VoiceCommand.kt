@@ -37,7 +37,7 @@ private val verbAndText = Regex("""([\p{L}\p{M}]+)(?:[\s\p{Z}]*[:,]|[\s\p{Z}]+)(
 private val searchFor = Regex("""(?i)^for(?:[\s\p{Z}]+|$)""")
 private val article = Regex("""^(?:le|la|les|l|the)(?: |$)""")
 private val open = Regex("""(?:ouvre|ouvrir|lance|lancer|open|launch) (.+)""")
-private val tap = Regex("""(?:appuie sur|appuyer sur|touche|clique sur|tap|click|press) (.+)""")
+private val tap = Regex("""(?:appuie sur|appui sur|appuyer sur|touche|clique sur|clic sur|tap|click|press) (.+)""")
 private val ambiguous = Regex(
     """(?:^| )(?:pas|jamais|not|never|et|ou|puis|ensuite|and|or|then|plutot|instead)(?: |$)"""
 )
@@ -56,9 +56,9 @@ fun parseVoice(text: String): VoiceCommand? {
         "retour", "reviens", "retour en arriere", "back", "go back" -> return VoiceCommand.Back
         "applications recentes", "applis recentes", "recents", "recent apps", "show recent apps" ->
             return VoiceCommand.Recents
-        "descends", "defile vers le bas", "fais defiler vers le bas", "scroll down" ->
+        "descends", "descend", "descendre", "defile vers le bas", "fais defiler vers le bas", "scroll down" ->
             return VoiceCommand.Scroll(down = true)
-        "remonte", "monte", "defile vers le haut", "fais defiler vers le haut", "scroll up" ->
+        "remonte", "remonter", "monte", "defile vers le haut", "fais defiler vers le haut", "scroll up" ->
             return VoiceCommand.Scroll(down = false)
     }
 
@@ -66,7 +66,7 @@ fun parseVoice(text: String): VoiceCommand? {
     verbAndText.matchEntire(raw)?.let { match ->
         val payload = match.groupValues[2].trim()
         when (val verb = normalizeVoice(match.groupValues[1])) {
-            "ecris", "dicte", "saisis", "type", "write", "dictate" ->
+            "ecris", "ecrit", "ecrire", "dicte", "saisis", "type", "write", "dictate" ->
                 return payload.takeIf { normalizeVoice(it).isNotEmpty() }?.let(VoiceCommand::Dictate)
             "recherche", "cherche", "search" -> {
                 val query = if (verb == "search") payload.replaceFirst(searchFor, "") else payload

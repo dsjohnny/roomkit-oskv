@@ -3,5 +3,5 @@
     <string name="overlay_speak">Parler à OSKV</string>
     <string name="overlay_approve">Approuver</string>
     <string name="overlay_cancel">Annuler</string>
-    <string name="overlay_heading">OSKV   ·   Vérifiez dans les 30 secondes</string>
+    <string name="overlay_heading">OSKV   ·   Confirme sous 30 secondes</string>
 </resources>

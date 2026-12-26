@@ -55,6 +55,14 @@ class VoiceCommandTest {
         expect(VoiceCommand.Dictate("A  B"), "write A  B")
     }
 
+    @Test fun acceptsFrenchDictationVariantsWithoutRelaxingTargetChecks() {
+        expect(VoiceCommand.Scroll(true), "descend", "descendre")
+        expect(VoiceCommand.Scroll(false), "remonter")
+        expect(VoiceCommand.Dictate("Café"), "Écrit Café", "écrire Café")
+        expect(VoiceCommand.Tap("details"), "Appui sur Détails", "Clic sur Détails")
+        reject("appui sur", "clic sur A ou B", "ne descend pas", "écrit")
+    }
+
     @Test fun searchesPreserveTheQuery() {
         expect(VoiceCommand.Search("météo à Lyon"), "recherche météo à Lyon")
         expect(VoiceCommand.Search("RoomKit OSKV"), "Search for RoomKit OSKV", "search RoomKit OSKV")
