@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="voice_name">OSKV Voice</string>
-    <string name="voice_service_description">OSKV Voice displays a floating control and reads the active interface to carry out your spoken or typed commands. You can review each action. Taps, text entry and web searches always require a separate confirmation.</string>
+    <string name="voice_service_description">OSKV Voice displays a floating control and reads the active interface to carry out your spoken or typed commands. You can review each action. Calls, SMS drafts, alarms, timers, routes, taps, text entry and web searches always require a separate confirmation.</string>
     <string name="home_subtitle">Android preview</string>
     <string name="home_ready">Ready for a command</string>
     <string name="home_paused">Bubble paused</string>
@@ -29,5 +29,5 @@
     <string name="home_en_selected">The bubble uses English (US). Hands-free stays in French.</string>
     <string name="home_offline">On-device speech only for the bubble</string>
     <string name="home_review">Review every action</string>
-    <string name="home_warning">If turned off, launching apps, navigation, scrolling and media control happen immediately. Taps, text entry and web searches always require confirmation.</string>
+    <string name="home_warning">If turned off, launching apps, navigation, scrolling and media control happen immediately. Calls, SMS drafts, alarms, timers, routes, taps, text entry and web searches always require confirmation.</string>
 </resources>

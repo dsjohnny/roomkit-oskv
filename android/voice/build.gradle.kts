@@ -39,8 +39,8 @@ android {
         ndk { abiFilters += listOf("arm64-v8a", "x86_64") }
         minSdk = 28
         targetSdk = 36
-        versionCode = 3
-        versionName = "0.2.0-alpha02"
+        versionCode = 4
+        versionName = "0.2.0-alpha03"
     }
     sourceSets.getByName("main") {
         java.srcDir(generated.map { it.dir("review") })

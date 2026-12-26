@@ -31,7 +31,8 @@ internal object ScreenGuard {
         "settings", "systemui", "permissioncontroller", "packageinstaller", "managedprovisioning",
         "keyguard", "credentials", "credentialmanager", "accountmanager", "authenticator",
         "passwordmanager", "samsungpass", "samsungpay", "wallet", "knox", "windowsintune",
-        "banking", "bank", "signin", "autofill", "devicepolicy", "gms"
+        "banking", "bank", "signin", "autofill", "devicepolicy", "gms",
+        "messaging", "dialer", "incallui", "contacts", "mms", "phone"
     )
     private val protectedApps = setOf(
         "android", "com.android.vending", "com.sec.android.app.samsungapps",
@@ -149,7 +150,9 @@ class ScreenActions(private val service: AccessibilityService) {
             nodes.add(ScreenNode(root, -1))
             if (!root.refresh() || root.windowId != window) unavailable()
             val app = root.packageName?.toString() ?: unavailable()
-            if (ScreenGuard.restricted(app, service.packageName)) denySensitive()
+            if (ScreenGuard.restricted(app, service.packageName) ||
+                PhoneActions.isCommunicationApp(service, app)
+            ) denySensitive()
             if (expected != null && app != expected.app) unavailable()
 
             // Breadth-first traversal. Never decide uniqueness on a truncated tree.

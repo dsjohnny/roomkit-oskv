@@ -225,10 +225,18 @@ class VoiceHome : Activity() {
         main.add(controls)
         page.add(main, 20)
 
+        val favorites = card()
+        favorites.add(button(R.string.home_favorites) {
+            startActivity(Intent(this, ContactsActivity::class.java))
+        })
+        favorites.add(label(R.string.home_phone_help, 15f, white), 12)
+        page.add(favorites, 14)
+
         val examples = card()
         examples.add(label(R.string.home_examples, 19f, white))
         commands = label(R.string.home_commands_fr).apply { setLineSpacing(dp(4).toFloat(), 1f) }
         examples.add(commands, 10)
+        examples.add(label(R.string.home_daily_help), 10)
         page.add(examples, 14)
 
         val options = card()

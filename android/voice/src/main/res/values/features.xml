@@ -1,0 +1,12 @@
+<resources>
+    <string name="home_favorites">Voice favorites</string>
+    <string name="home_phone_help">“Appelle Camille” or “Envoie un message à Camille”. Add a favorite and check the number before saying “Je confirme”. Direct calling is optional. Send drafts yourself in Messages. The microphone stops before opening the phone or SMS app.</string>
+    <string name="home_daily_help">Minuteur de cinq minutes\nRéveil à sept heures trente\nItinéraire vers Lyon\nQuelle heure est-il ?\nQuel jour sommes-nous ?\nNiveau de batterie</string>
+    <string name="hf_message">Dictate the message or say “Annule”.</string>
+    <string name="control_call_now">Call now?</string>
+    <string name="control_dial">Open dialer without calling?</string>
+    <string name="control_sms">Open this draft in Messages?</string>
+    <string name="phone_unknown">Unknown recipient. Check Voice favorites or dictate the full number.</string>
+    <string name="phone_unavailable">Check your default phone and SMS app settings.</string>
+    <string name="overlay_call">Call</string>
+</resources>

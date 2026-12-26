@@ -54,8 +54,9 @@ jobs:
             "$tools/aapt" dump permissions "$file" > "$name-permissions.txt"
             cat "$name-permissions.txt"
             if [ "$name" = voice ]; then
-              test "$(grep -c 'uses-permission' "$name-permissions.txt")" -eq 4
-              for perm in RECORD_AUDIO FOREGROUND_SERVICE FOREGROUND_SERVICE_MICROPHONE POST_NOTIFICATIONS; do
+              test "$(grep -c 'uses-permission' "$name-permissions.txt")" -eq 6
+              grep -Fq "name='com.android.alarm.permission.SET_ALARM'" "$name-permissions.txt"
+              for perm in CALL_PHONE RECORD_AUDIO FOREGROUND_SERVICE FOREGROUND_SERVICE_MICROPHONE POST_NOTIFICATIONS; do
                 grep -Fq "name='android.permission.$perm'" "$name-permissions.txt"
               done
               unzip -Z1 "$file" > contents.txt

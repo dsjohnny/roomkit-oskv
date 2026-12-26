@@ -38,7 +38,7 @@ class SpokenReviewTest {
     }
 
     @Test fun aSearchRequiresExplicitConsent() {
-        val request = review(Kind.SEARCH)
+        val request = review(Kind.EXPLICIT)
         assertEquals(Decision.REPEAT, request.answer(7, "oui", 123))
         assertEquals(Decision.ACCEPT, request.answer(7, "Oui, je confirme.", 456))
     }

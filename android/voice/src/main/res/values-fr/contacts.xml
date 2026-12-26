@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="contacts_title">Favoris vocaux</string>
+    <string name="contacts_intro">Choisis un numéro et un nom court à prononcer. Seuls tes favoris sont conservés, chiffrés sur ce téléphone. L’ouverture de cet écran coupe l’écoute mains libres.</string>
+    <string name="contacts_back">Retour à OSKV Voice</string>
+    <string name="contacts_add">Nouveau favori</string>
+    <string name="contacts_name">Nom à prononcer</string>
+    <string name="contacts_name_hint">Par exemple, Alex</string>
+    <string name="contacts_number">Numéro de téléphone</string>
+    <string name="contacts_number_hint">Numéro français ou international</string>
+    <string name="contacts_picker">Choisir un numéro dans les contacts</string>
+    <string name="contacts_direct">Autoriser les appels vocaux directs à ce favori</string>
+    <string name="contacts_policy">Par défaut, le numéro s’ouvre dans le composeur. Les appels directs sont réservés aux numéros français éligibles à dix chiffres, hors 08, et à leurs équivalents en +33.</string>
+    <string name="contacts_save">Enregistrer le favori</string>
+    <string name="contacts_delete">Supprimer le favori</string>
+    <string name="contacts_loading">Chargement des favoris…</string>
+    <string name="contacts_unavailable">Le stockage sécurisé est indisponible. Rouvre cet écran pour réessayer.</string>
+    <string name="contacts_empty">Aucun favori pour le moment</string>
+    <string name="contacts_saved_list">Choisis un favori pour le modifier ou le supprimer</string>
+    <string name="contacts_enabled">Appel direct avec confirmation</string>
+    <string name="contacts_dial">Ouverture du composeur</string>
+    <string name="contacts_row">%1$s  ·  •••• %2$s</string>
+    <string name="contacts_edit">Modifier le favori</string>
+    <string name="contacts_bad_name">Choisis un nom sans ambiguïté, de 48 caractères maximum. Utilise des lettres, des espaces, des traits d’union ou des apostrophes.</string>
+    <string name="contacts_bad_number">Entre un numéro français ou international complet. Utilise des chiffres, des espaces, des points ou des tirets, avec un + éventuel au début.</string>
+    <string name="contacts_dial_only">Ce numéro nécessite le composeur. Appuie à nouveau sur Enregistrer le favori pour le conserver sans appel direct.</string>
+    <string name="contacts_direct_title">Autoriser les appels directs ?</string>
+    <string name="contacts_consent">%1$s\n%2$s\n\nChaque appel direct exige une confirmation par toucher ou par « Je confirme ». Une personne à proximité ou un enregistrement peut aussi prononcer ces mots. Voice ne vérifie pas qui parle. L’appel peut être facturé.\n\nAndroid accorde l’autorisation d’appeler à OSKV Voice. Seuls les favoris que tu autorises peuvent être appelés directement. Si tu refuses, ce favori ouvrira le composeur.</string>
+    <string name="contacts_accept">Autoriser pour ce numéro</string>
+    <string name="contacts_denied">Autorisation refusée. Voice ouvrira le composeur.</string>
+    <string name="contacts_delete_prompt">Supprimer %1$s (%2$s) des favoris OSKV Voice ? Les contacts du téléphone restent inchangés.</string>
+    <string name="contacts_conflict">Aucune modification enregistrée. Choisis un nom et un numéro uniques, vérifie les changements éventuels et limite la liste à 50 favoris.</string>
+    <string name="contacts_pick_failed">Impossible de lire un numéro valide. Saisis-le manuellement.</string>
+</resources>

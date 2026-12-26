@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="voice_name">OSKV Voice</string>
-    <string name="voice_service_description">OSKV Voice affiche une bulle et lit l’interface active pour exécuter tes commandes vocales ou écrites. Tu peux vérifier chaque geste. Les appuis, la saisie et les recherches web exigent toujours une confirmation.</string>
+    <string name="voice_service_description">OSKV Voice affiche une bulle et lit l’interface active pour exécuter tes commandes vocales ou écrites. Tu peux vérifier chaque geste. Les appels, brouillons SMS, réveils, minuteurs, itinéraires, appuis, saisies et recherches web exigent toujours une confirmation.</string>
     <string name="home_subtitle">Version de test Android</string>
     <string name="home_ready">Prêt à écouter</string>
     <string name="home_paused">Bulle en pause</string>
@@ -29,5 +29,5 @@
     <string name="home_en_selected">Bulle en anglais américain. Le mode mains libres reste en français.</string>
     <string name="home_offline">Bulle en mode local uniquement</string>
     <string name="home_review">Vérifier chaque action</string>
-    <string name="home_warning">Si tu décoches cette option, l’ouverture des applications, la navigation, le défilement et les commandes multimédias sont immédiats. Les appuis, la saisie et les recherches web nécessitent toujours ta confirmation.</string>
+    <string name="home_warning">Si tu décoches cette option, l’ouverture des applications, la navigation, le défilement et les commandes multimédias sont immédiats. Les appels, brouillons SMS, réveils, minuteurs, itinéraires, appuis, saisies et recherches web nécessitent toujours ta confirmation.</string>
 </resources>

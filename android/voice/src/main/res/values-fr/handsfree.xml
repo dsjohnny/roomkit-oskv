@@ -2,7 +2,7 @@
     <string name="hf_start">Activer le mode mains libres</string>
     <string name="hf_stop">Arrêter le mode mains libres</string>
     <string name="hf_title">Écoute locale en français</string>
-    <string name="hf_disclosure">Le microphone reste actif pour détecter « OK RoomKit » sur ce téléphone déverrouillé. Le son est analysé localement, sans être sauvegardé. Une voix à proximité peut aussi déclencher une action.\n\nAttends « Je t’écoute » ou le bip, puis donne une commande. Après chaque réponse, tu as 15 secondes pour continuer. Les recherches confirmées sont envoyées à Google ou YouTube.\n\nDis « Stop » après le signal ou utilise la notification pour couper le micro. Le verrouillage arrête également le service.</string>
+    <string name="hf_disclosure">Le microphone reste actif pour détecter « OK RoomKit » sur ce téléphone déverrouillé. Le son est analysé localement, sans être sauvegardé. Une voix à proximité peut aussi déclencher une action.\n\nAttends « Je t’écoute » ou le bip, puis donne une commande. Après chaque réponse, tu as 15 secondes pour continuer. Les recherches et itinéraires confirmés sont transmis à Google, YouTube ou Maps. Vérifie le destinataire avant de dire « Je confirme ». Un favori autorisé peut être appelé immédiatement. Les SMS restent des brouillons.\n\nDis « Stop » après le signal ou utilise la notification pour couper le micro. Le verrouillage arrête également le service.</string>
     <string name="hf_accept">Démarrer l’écoute</string>
     <string name="hf_channel">Écoute mains libres</string>
     <string name="hf_loading">Préparation du modèle français</string>
@@ -12,7 +12,7 @@
     <string name="hf_review">Vérifie la proposition</string>
     <string name="hf_help">Après le signal, parle en français. Dis « En veille » pour revenir à « OK RoomKit » ou « Stop » pour couper le micro. Toucher la bulle quitte le mode mains libres.</string>
     <string name="hf_answer">Dis « Oui » ou « Non ».</string>
-    <string name="hf_answer_search">Vérifie le texte puis dis « Je confirme » ou « Non ».</string>
+    <string name="hf_answer_search">Vérifie les détails puis dis « Je confirme » ou « Non ».</string>
     <string name="hf_answer_touch">Validation tactile uniquement. Dis « Non » pour annuler.</string>
     <string name="hf_permissions">Autorise le microphone et les notifications pour utiliser le mode mains libres.</string>
     <string name="hf_notifications">Active les notifications d’OSKV Voice pour pouvoir arrêter l’écoute.</string>

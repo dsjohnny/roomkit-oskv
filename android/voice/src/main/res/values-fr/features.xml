@@ -1,0 +1,12 @@
+<resources>
+    <string name="home_favorites">Mes favoris vocaux</string>
+    <string name="home_phone_help">« Appelle Camille » ou « Envoie un message à Camille ». Ajoute un favori puis vérifie le numéro avant de dire « Je confirme ». L’appel direct est facultatif. Envoie toi-même le brouillon dans Messages. Le micro s’arrête au passage au téléphone ou aux SMS.</string>
+    <string name="home_daily_help">Minuteur de cinq minutes\nRéveil à sept heures trente\nItinéraire vers Lyon\nQuelle heure est-il ?\nQuel jour sommes-nous ?\nNiveau de batterie</string>
+    <string name="hf_message">Dicte le message ou dis « Annule ».</string>
+    <string name="control_call_now">Appeler maintenant ?</string>
+    <string name="control_dial">Ouvrir le composeur sans appeler ?</string>
+    <string name="control_sms">Ouvrir ce brouillon dans Messages ?</string>
+    <string name="phone_unknown">Destinataire inconnu. Vérifie le nom dans Mes favoris vocaux ou dicte le numéro complet.</string>
+    <string name="phone_unavailable">Vérifie les applications Téléphone et SMS par défaut.</string>
+    <string name="overlay_call">Appeler</string>
+</resources>

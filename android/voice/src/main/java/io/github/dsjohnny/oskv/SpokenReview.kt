@@ -6,7 +6,7 @@ internal class SpokenReview(
     val kind: Kind,
     private val started: Long
 ) {
-    enum class Kind { ORDINARY, SEARCH, TOUCH }
+    enum class Kind { ORDINARY, EXPLICIT, TOUCH }
     enum class Decision { ACCEPT, CANCEL, STOP, EXPIRED, REPEAT }
     private var consumed = false
 
@@ -29,8 +29,8 @@ internal class SpokenReview(
         const val ANSWER_MS = 15_000L
         const val FOLLOW_UP_MS = 15_000L
         fun kindFor(command: VoiceCommand): Kind = when (command) {
-            is VoiceCommand.Search -> Kind.SEARCH
-            is VoiceCommand.Tap, is VoiceCommand.Dictate, VoiceCommand.Help, VoiceCommand.Stop -> Kind.TOUCH
+            is VoiceCommand.Search, is VoiceCommand.Communicate, is VoiceCommand.Daily -> Kind.EXPLICIT
+            is VoiceCommand.Tap, is VoiceCommand.Dictate, is VoiceCommand.Ask, VoiceCommand.Help, VoiceCommand.Stop -> Kind.TOUCH
             is VoiceCommand.Open, is VoiceCommand.Media, is VoiceCommand.Scroll,
             VoiceCommand.Home, VoiceCommand.Back, VoiceCommand.Recents -> Kind.ORDINARY
         }

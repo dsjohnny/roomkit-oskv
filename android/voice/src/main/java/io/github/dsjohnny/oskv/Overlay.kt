@@ -190,7 +190,7 @@ class Overlay(
 
     fun review(
         title: String, detail: String, onApprove: () -> Unit, onCancel: () -> Unit,
-        voice: Boolean
+        voice: Boolean, directCall: Boolean
     ): Boolean = show {
         val area = workArea()
         val layout = params(
@@ -254,7 +254,7 @@ class Overlay(
             })
         }
         choice(R.string.overlay_cancel, false, onCancel)
-        choice(R.string.overlay_approve, true, onApprove)
+        choice(if (directCall) R.string.overlay_call else R.string.overlay_approve, true, onApprove)
         card.addView(buttons, MATCH_PARENT, rowHeight)
         card to layout
     }

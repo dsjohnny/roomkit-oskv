@@ -76,13 +76,14 @@ class OskvService : AccessibilityService() {
         Toast.makeText(this, text, Toast.LENGTH_LONG).show()
     }
 
-    private fun idle(info: String? = null, cancelled: Boolean = false) {
+    private fun idle(info: String? = null, cancelled: Boolean = false, reading: DeviceAnswer? = null) {
         val owner = local
         clear()
         if (active !== this || paused || !unlocked()) return
         if (!overlay.bubble()) note(getString(R.string.control_overlay))
         else if (info != null) note(info)
-        owner?.completed(info != null, cancelled)
+        else if (reading != null) note(reading.phrase)
+        owner?.completed(info != null, cancelled, reading)
     }
 
     fun pauseBubble() {
@@ -168,11 +169,44 @@ class OskvService : AccessibilityService() {
             }
             return idle(getString(R.string.screen_unavailable))
         }
+        present(session, before.takeIf { needsWindow }, command)
+    }
+
+    private fun present(
+        session: Long, window: Int?, command: VoiceCommand, expected: PhoneTarget? = null
+    ) {
+        if (session != turn || paused || !unlocked()) return
+        var phone: PhoneTarget? = null
         fun global(label: Int, code: Int) = ScreenResult.Ready("", getString(label)) {
             performGlobalAction(code)
         }
         val proposed = try {
             when (command) {
+                is VoiceCommand.Ask -> return idle(reading = DeviceAnswer.read(this, command.question))
+                is VoiceCommand.Daily -> DailyActions.prepare(this, command.request)
+                is VoiceCommand.Communicate -> {
+                    val request = command.request
+                    val target = PhoneActions.resolve(this, request)
+                        ?: return idle(getString(R.string.phone_unknown))
+                    if (expected != null && target != expected) return idle(getString(R.string.control_stale))
+                    val owner = local
+                    if (owner != null && request is Communication.Sms && request.body == null) {
+                        owner.askMessage { body ->
+                            if (session != turn || owner !== local) return@askMessage
+                            if (body == null) idle(cancelled = true)
+                            else if (!validDisplayText(body)) idle(getString(R.string.control_unknown))
+                            else {
+                                // A second utterance supplies literal text only. It cannot change
+                                // the action, the recipient or the pending approval.
+                                val draft = VoiceCommand.Communicate(request.copy(body = body))
+                                present(session, window, draft, target)
+                            }
+                        }
+                        return
+                    }
+                    phone = target
+                    PhoneActions.prepare(this, request, target)
+                }
                 is VoiceCommand.Open -> Launcher.prepare(this, command.app)
                 is VoiceCommand.Search -> Launcher.search(this, command.query, command.youtube)
                 is VoiceCommand.Media -> MediaActions.prepare(this, command)
@@ -196,6 +230,17 @@ class OskvService : AccessibilityService() {
             return idle(getString(R.string.control_manual))
         }
         val title = when (command) {
+            is VoiceCommand.Daily -> getString(when (command.request) {
+                is DailyRequest.Timer -> R.string.control_timer
+                is DailyRequest.Alarm -> R.string.control_alarm
+                is DailyRequest.Route -> R.string.control_route
+            })
+            is VoiceCommand.Communicate -> getString(when (phone?.mode) {
+                PhoneMode.CALL -> R.string.control_call_now
+                PhoneMode.DIAL -> R.string.control_dial
+                PhoneMode.SMS -> R.string.control_sms
+                null -> return idle(getString(R.string.phone_unavailable))
+            })
             is VoiceCommand.Open -> getString(R.string.control_open)
             is VoiceCommand.Tap -> getString(R.string.control_tap)
             is VoiceCommand.Search -> getString(if (command.youtube) R.string.control_youtube else R.string.control_search)
@@ -205,19 +250,19 @@ class OskvService : AccessibilityService() {
             else -> getString(R.string.control_navigation)
         }
         val detail = listOfNotNull(
-            proposed.label, (command as? VoiceCommand.Dictate)?.text, proposed.app.ifBlank { null }
+            proposed.label, (command as? VoiceCommand.Dictate)?.text,
+            ((command as? VoiceCommand.Communicate)?.request as? Communication.Sms)?.body,
+            proposed.app.ifBlank { null }
         ).joinToString("\n")
-        val mandatory = command is VoiceCommand.Search || command is VoiceCommand.Tap ||
-            command is VoiceCommand.Dictate
-        val window = if (needsWindow) before else null
-        propose(session, window, title, detail, mandatory, command, proposed.execute)
+        propose(session, window, title, detail, command, phone?.mode == PhoneMode.CALL, proposed.execute)
     }
 
     private fun propose(
         session: Long, window: Int?, title: String, detail: String,
-        mandatory: Boolean, command: VoiceCommand, action: () -> Boolean
+        command: VoiceCommand, directCall: Boolean, action: () -> Boolean
     ) {
         val kind = SpokenReview.kindFor(command)
+        val mandatory = kind != SpokenReview.Kind.ORDINARY
         val id = review.propose(detail, SystemClock.elapsedRealtime())
         pendingWindow = window
         var decided = false
@@ -234,7 +279,14 @@ class OskvService : AccessibilityService() {
                 val live = if (window == null) 0L else focusedWindow()?.toLong() ?: -1L
                 val accepted = !paused && unlocked() && approved == ReviewResult.APPROVED &&
                     NativeTurn.claim(session, id, window?.toLong() ?: 0L, live) &&
-                    runCatching { action() }.getOrDefault(false)
+                    runCatching {
+                        if (command is VoiceCommand.Communicate) {
+                            val owner = local
+                            local = null
+                            owner?.stopListening()
+                        }
+                        action()
+                    }.getOrDefault(false)
                 idle(if (accepted) null else getString(R.string.control_stale))
             }, 120L)
             Unit
@@ -244,16 +296,16 @@ class OskvService : AccessibilityService() {
         val display = if (local == null) detail else {
             val instruction = when (kind) {
                 SpokenReview.Kind.ORDINARY -> R.string.hf_answer
-                SpokenReview.Kind.SEARCH -> R.string.hf_answer_search
+                SpokenReview.Kind.EXPLICIT -> R.string.hf_answer_search
                 SpokenReview.Kind.TOUCH -> R.string.hf_answer_touch
             }
             detail + "\n" + getString(instruction)
         }
-        if (!overlay.review(title, display, dispatch, cancel, voice = local != null)) {
+        if (!overlay.review(title, display, dispatch, cancel, voice = local != null, directCall = directCall)) {
             idle(getString(R.string.control_overlay))
             return
         }
-        local?.review(command) { approved -> if (approved) dispatch() else cancel() }
+        local?.review(command, directCall) { approved -> if (approved) dispatch() else cancel() }
         handler.postDelayed({
             if (turn == session) idle(getString(R.string.control_expired))
         }, GestureReview.TIMEOUT_MS)

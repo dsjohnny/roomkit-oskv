@@ -37,6 +37,7 @@ internal class HandsFreeService : Service() {
     private var observed: Int? = null
     private var deadline = 0L
     private var question: SpokenReview? = null
+    private var messageInput: ((String?) -> Unit)? = null
     private var respond: ((Boolean) -> Unit)? = null
     private var serial = 0L
     private var retrying = false
@@ -146,6 +147,7 @@ internal class HandsFreeService : Service() {
     fun pauseCapture() {
         serial++
         question = null
+        messageInput = null
         respond = null
         observed = null
         mode = Mode.PAUSED
@@ -153,7 +155,15 @@ internal class HandsFreeService : Service() {
         speech?.listen(Mode.PAUSED)
     }
 
-    private fun prompt(line: Prompt) {
+    internal fun askMessage(answer: (String?) -> Unit) = prompt(Prompt.MESSAGE, answer)
+
+    private fun endInput() {
+        val continuation = messageInput ?: return standby()
+        pauseCapture()
+        continuation(null)
+    }
+
+    private fun prompt(line: Prompt, message: ((String?) -> Unit)? = null) {
         if (!usable()) return
         pauseCapture()
         val token = serial
@@ -162,9 +172,10 @@ internal class HandsFreeService : Service() {
             if (serial != token || !usable()) return@say
             observed = OskvService.active?.focusedWindow()
             deadline = SystemClock.elapsedRealtime() + SpokenReview.FOLLOW_UP_MS
-            capture(Mode.COMMAND, R.string.hf_command)
+            messageInput = message
+            capture(Mode.COMMAND, if (message == null) R.string.hf_command else R.string.hf_message)
             main.postDelayed({
-                if (serial == token && mode == Mode.COMMAND) standby()
+                if (serial == token && mode == Mode.COMMAND) endInput()
             }, SpokenReview.FOLLOW_UP_MS)
         }
     }
@@ -173,12 +184,15 @@ internal class HandsFreeService : Service() {
         if (!usable()) return
         when (mode) {
             Mode.COMMAND -> {
-                if (SystemClock.elapsedRealtime() >= deadline) return standby()
+                if (SystemClock.elapsedRealtime() >= deadline) return endInput()
+                val message = messageInput
                 val before = observed
                 pauseCapture()
-                when (normalizeVoice(text)) {
-                    "stop", "coupe le micro", "arrete", "arreter", "arrete tout" -> stopListening()
-                    "en veille", "veille", "merci", "pause", "annule", "non" -> standby()
+                val key = normalizeVoice(text)
+                when {
+                    key in setOf("stop", "coupe le micro", "arrete", "arreter", "arrete tout") -> stopListening()
+                    message != null -> message(text.takeUnless { key in setOf("annule", "annuler", "non", "en veille") })
+                    key in setOf("en veille", "veille", "merci", "pause", "annule", "non") -> standby()
                     else -> OskvService.active?.submitLocal(this, before, text)
                 }
             }
@@ -187,12 +201,12 @@ internal class HandsFreeService : Service() {
         }
     }
 
-    fun review(command: VoiceCommand, answer: (Boolean) -> Unit) {
+    fun review(command: VoiceCommand, directCall: Boolean, answer: (Boolean) -> Unit) {
         if (!usable()) return
         pauseCapture()
         val token = serial
         val kind = SpokenReview.kindFor(command)
-        val line = Prompt.forCommand(command)
+        val line = Prompt.forCommand(command, directCall)
         respond = answer
         show(R.string.hf_review)
         cue?.say(line) {
@@ -221,13 +235,18 @@ internal class HandsFreeService : Service() {
         result(approved)
     }
 
-    fun completed(failed: Boolean, cancelled: Boolean) {
+    fun completed(failed: Boolean, cancelled: Boolean, reading: DeviceAnswer?) {
         if (!usable()) return
         // Avoid keeping a conversation alive indefinitely on background speech.
         if (failed && retrying) return standby()
         retrying = failed
         pauseCapture()
         val token = serial
+        if (reading != null) {
+            show(R.string.hf_cue)
+            cue?.read(reading) { if (serial == token) prompt(Prompt.NEXT) }
+            return
+        }
         // Allow a foreground transition to settle before recording a fresh target.
         main.postDelayed({
             if (serial == token) prompt(when {

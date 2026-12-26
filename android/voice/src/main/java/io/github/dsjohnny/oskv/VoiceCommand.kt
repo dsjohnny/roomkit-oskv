@@ -10,6 +10,9 @@ sealed class VoiceCommand {
     data class Scroll(val down: Boolean) : VoiceCommand()
     data class Dictate(val text: String) : VoiceCommand()
     data class Search(val query: String, val youtube: Boolean = false) : VoiceCommand()
+    data class Communicate(val request: Communication) : VoiceCommand()
+    data class Daily(val request: DailyRequest) : VoiceCommand()
+    data class Ask(val question: DeviceQuestion) : VoiceCommand()
     data class Media(val action: MediaAction) : VoiceCommand()
     data object Home : VoiceCommand()
     data object Back : VoiceCommand()
@@ -103,6 +106,9 @@ fun parseVoice(text: String): VoiceCommand? {
         }
     }
 
+    parseCommunication(raw)?.let { return VoiceCommand.Communicate(it) }
+    parseDaily(raw)?.let { return VoiceCommand.Daily(it) }
+    deviceQuestion(key)?.let { return VoiceCommand.Ask(it) }
     if (ambiguous.containsMatchIn(key) || raw.any { it in ";&|" }) return null
     open.matchEntire(key)?.let { match ->
         val app = match.groupValues[1].replaceFirst(article, "")

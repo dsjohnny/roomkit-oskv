@@ -9,7 +9,7 @@ import android.speech.tts.TextToSpeech
 import android.speech.tts.UtteranceProgressListener
 import java.util.Locale
 
-/** Speak only fixed French prompts, never screen contents, app labels or transcripts. */
+/** Speak only fixed French prompts and device readings, never screen contents, app labels or transcripts. */
 internal class SpokenCue(context: Context) {
     enum class Prompt(val phrase: String) {
         READY("Je t'écoute."),
@@ -28,12 +28,29 @@ internal class SpokenCue(context: Context) {
         QUIETER("Baisser le volume ?"),
         PAUSE("Mettre en pause ?"),
         RESUME("Reprendre la lecture ?"),
+        MESSAGE("Quel message ?"),
+        DIAL("Vérifie le numéro pour ouvrir le composeur."),
+        CALL("Vérifie le numéro. Appeler maintenant ?"),
+        SMS("Vérifie le brouillon. Tu pourras l'envoyer dans Messages."),
+        TIMER("Vérifie la durée du minuteur."),
+        ALARM("Vérifie l'heure du réveil."),
+        ROUTE("Vérifie la destination avant d'ouvrir Google Maps."),
         SEARCH("Vérifie la recherche. Dis je confirme, ou non."),
         TOUCH("Vérifie l'écran. Touche pour valider, ou dis non."),
         CANCEL("Annulé. Et ensuite ?");
 
         companion object {
-            fun forCommand(command: VoiceCommand): Prompt = when (command) {
+            fun forCommand(command: VoiceCommand, directCall: Boolean = false): Prompt = when (command) {
+                is VoiceCommand.Communicate -> when (command.request) {
+                    is Communication.Call -> if (directCall) CALL else DIAL
+                    is Communication.Sms -> SMS
+                }
+                is VoiceCommand.Daily -> when (command.request) {
+                    is DailyRequest.Timer -> TIMER
+                    is DailyRequest.Alarm -> ALARM
+                    is DailyRequest.Route -> ROUTE
+                }
+                is VoiceCommand.Ask -> NEXT
                 is VoiceCommand.Search -> SEARCH
                 is VoiceCommand.Open -> when (command.app) {
                     "calculatrice", "calculette", "calculator" -> CALCULATOR
@@ -91,12 +108,15 @@ internal class SpokenCue(context: Context) {
         }.getOrDefault(false)
     }
 
-    fun say(prompt: Prompt, after: () -> Unit) {
+    fun say(prompt: Prompt, after: () -> Unit) = speak(prompt.phrase, after)
+    fun read(answer: DeviceAnswer, after: () -> Unit) = speak(answer.phrase, after)
+
+    private fun speak(phrase: String, after: () -> Unit) {
         cancel()
         pending = after
         val id = serial
         val speaking = ready && runCatching {
-            engine?.speak(prompt.phrase, TextToSpeech.QUEUE_FLUSH, null, id.toString()) == TextToSpeech.SUCCESS
+            engine?.speak(phrase, TextToSpeech.QUEUE_FLUSH, null, id.toString()) == TextToSpeech.SUCCESS
         }.getOrDefault(false)
         if (!speaking) {
             tone = runCatching { ToneGenerator(AudioManager.STREAM_MUSIC, 35) }.getOrNull()

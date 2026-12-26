@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="contacts_title">Voice favorites</string>
+    <string name="contacts_intro">Choose one phone number and a short name to say out loud. Only your favorites are saved, encrypted on this phone. Opening this screen stops hands-free listening.</string>
+    <string name="contacts_back">Back to OSKV Voice</string>
+    <string name="contacts_add">New favorite</string>
+    <string name="contacts_name">Spoken name</string>
+    <string name="contacts_name_hint">For example, Alex</string>
+    <string name="contacts_number">Phone number</string>
+    <string name="contacts_number_hint">French or international number</string>
+    <string name="contacts_picker">Choose one number from Contacts</string>
+    <string name="contacts_direct">Allow direct voice calls to this favorite</string>
+    <string name="contacts_policy">The dialer opens by default. Direct calls are limited to eligible ten-digit French numbers or their +33 equivalent, excluding 08 numbers.</string>
+    <string name="contacts_save">Save favorite</string>
+    <string name="contacts_delete">Remove favorite</string>
+    <string name="contacts_loading">Loading favorites…</string>
+    <string name="contacts_unavailable">Secure storage is unavailable. Reopen this screen to try again.</string>
+    <string name="contacts_empty">No favorites yet</string>
+    <string name="contacts_saved_list">Choose a favorite to edit or remove</string>
+    <string name="contacts_enabled">Direct calls with confirmation</string>
+    <string name="contacts_dial">Open dialer</string>
+    <string name="contacts_row">%1$s  ·  •••• %2$s</string>
+    <string name="contacts_edit">Edit favorite</string>
+    <string name="contacts_bad_name">Use a short, unambiguous name with letters only, up to 48 characters. Spaces, hyphens and apostrophes are allowed.</string>
+    <string name="contacts_bad_number">Enter a complete French or international number. Use digits, spaces, dots and hyphens, with an optional leading +.</string>
+    <string name="contacts_dial_only">This number requires the dialer. Select Save favorite again to keep it without direct calling.</string>
+    <string name="contacts_direct_title">Allow direct voice calls?</string>
+    <string name="contacts_consent">%1$s\n%2$s\n\nEach direct call requires touch approval or “Je confirme”. A nearby person or a recording could say this too. Voice does not verify who is speaking. Calls may incur charges.\n\nAndroid grants call permission to OSKV Voice. Only favorites you opt in to can be called directly. If you deny permission, this favorite will open the dialer.</string>
+    <string name="contacts_accept">Allow for this number</string>
+    <string name="contacts_denied">Call permission denied. Voice will open the dialer.</string>
+    <string name="contacts_delete_prompt">Remove %1$s (%2$s) from OSKV Voice? This leaves your phone contacts unchanged.</string>
+    <string name="contacts_conflict">No changes saved. Use a unique name and number, check for changes and keep at most 50 favorites.</string>
+    <string name="contacts_pick_failed">Could not read one valid phone number. Enter it manually.</string>
+</resources>
