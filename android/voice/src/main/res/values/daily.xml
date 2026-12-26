@@ -1,0 +1,7 @@
+<resources>
+    <string name="control_timer">Start this timer?</string>
+    <string name="control_alarm">Set an alarm at this local time?</string>
+    <string name="control_route">Share this destination with Google Maps for directions?</string>
+    <string name="daily_maps_missing">Google Maps is not available for directions. Check that the app is installed and enabled.</string>
+    <string name="daily_clock_missing">No default clock app is available for this command. Check your clock app settings.</string>
+</resources>

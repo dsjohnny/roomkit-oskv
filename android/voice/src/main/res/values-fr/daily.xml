@@ -1,0 +1,7 @@
+<resources>
+    <string name="control_timer">Démarrer ce minuteur ?</string>
+    <string name="control_alarm">Régler un réveil à cette heure locale ?</string>
+    <string name="control_route">Transmettre cette destination à Google Maps pour préparer l’itinéraire ?</string>
+    <string name="daily_maps_missing">Google Maps ne peut pas préparer cet itinéraire. Vérifie que l’application est installée et activée.</string>
+    <string name="daily_clock_missing">Aucune horloge par défaut disponible pour cette commande. Vérifie les paramètres de l’application Horloge.</string>
+</resources>
