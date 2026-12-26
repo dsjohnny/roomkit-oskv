@@ -153,6 +153,10 @@ class Emulator:
         inactive = (False, False, False)
         listening = (True, True, True)
         wait("idle Voice audio", lambda: self.hands_free_state() == inactive)
+        self.probe("favorites")
+        if "android.permission.CALL_PHONE: granted=true" in self.shell("dumpsys", "package", VOICE):
+            raise RuntimeError("Favorites must never enable calls by default.")
+        print("Opened the empty favorites screen without call permission.", flush=True)
         self.probe("start")
         wait("foreground listening", lambda: self.hands_free_state() == listening)
         print("Local model ready. Android reports a foreground service and active virtual mic.", flush=True)

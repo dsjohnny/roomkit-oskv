@@ -8,7 +8,7 @@ import android.os.Bundle
 import android.os.SystemClock
 import android.view.accessibility.AccessibilityNodeInfo
 
-/** Drive the real consent and stop controls only on the API 31 CI emulator. */
+/** Drive Voice controls only on the API 31 CI emulator. */
 class HandsFreeProbe : Instrumentation() {
     private val voice = "io.github.dsjohnny.oskv.voice"
     private var phase: String? = null
@@ -28,6 +28,12 @@ class HandsFreeProbe : Instrumentation() {
                     await(ui, "Start hands-free", click = true)
                     await(ui, "Start listening", click = true)
                     await(ui, "Say OK RoomKit", timeout = 60_000)
+                }
+                "favorites" -> {
+                    await(ui, "Voice favorites", click = true)
+                    await(ui, "New favorite")
+                    await(ui, "Back to OSKV Voice", click = true)
+                    await(ui, "Start hands-free")
                 }
                 "stop" -> {
                     await(ui, "Stop hands-free", click = true)

@@ -27,6 +27,7 @@ done
 adb shell input keyevent KEYCODE_WAKEUP
 adb shell wm dismiss-keyguard
 adb install packages/app-debug.apk
-adb install -g packages/voice-debug.apk
+adb install packages/voice-debug.apk
+adb shell pm grant io.github.dsjohnny.oskv.voice android.permission.RECORD_AUDIO
 adb install -t -g voicefixture/build/outputs/apk/debug/voicefixture-debug.apk
 python3 voice/scripts/smoke.py --hands-free
