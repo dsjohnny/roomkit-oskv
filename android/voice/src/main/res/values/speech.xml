@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="speech_title">OSKV  /  Voice control</string>
+    <string name="speech_starting">Preparing the microphone…</string>
+    <string name="speech_ready">Speak now</string>
+    <string name="speech_heard">Listening…</string>
+    <string name="speech_processing">Recognizing…</string>
+    <string name="speech_local">On-device speech recognition only. OSKV listens for one command.</string>
+    <string name="speech_provider">One command at a time. Your phone’s speech service may send audio to its provider.</string>
+    <string name="speech_permission">Allow microphone access to speak. If you no longer see the prompt, open the app permissions in Settings.</string>
+    <string name="speech_unavailable">No voice service detected. Enable a speech recognition service in Android settings or type a command.</string>
+    <string name="speech_local_missing">On-device speech needs Android 12 or later and a compatible speech engine. You can still type a command.</string>
+    <string name="speech_network">The speech service cannot connect. Check the connection or type a command.</string>
+    <string name="speech_language">Speech recognition is unavailable in this language. Check the speech service and its installed languages.</string>
+    <string name="speech_no_match">No clear command heard. Try again.</string>
+    <string name="speech_busy">The microphone or speech service is busy. Close other voice apps and try again.</string>
+    <string name="speech_failed">Speech recognition stopped. Try again or type a command.</string>
+    <string name="speech_retry">Try speaking again</string>
+    <string name="speech_keyboard">Use keyboard</string>
+    <string name="speech_type">Type a command</string>
+    <string name="speech_hint">Open Calculator</string>
+    <string name="speech_submit">Use this command</string>
+    <string name="speech_cancel">Cancel</string>
+    <string name="speech_expired">Voice session expired</string>
+</resources>

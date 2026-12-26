@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="voice_name">OSKV Voice</string>
+    <string name="voice_service_description">OSKV Voice affiche une bulle et lit l’interface active pour exécuter tes commandes vocales ou écrites. Tu peux vérifier chaque geste. Les appuis, la saisie et les recherches web exigent toujours une confirmation.</string>
+    <string name="home_subtitle">Version de test Android</string>
+    <string name="home_ready">Prêt à écouter</string>
+    <string name="home_paused">Bulle en pause</string>
+    <string name="home_off">Activer OSKV Voice</string>
+    <string name="home_intro">Dans Accessibilité, ouvre « Services installés » ou « Applications installées », active OSKV Voice puis reviens ici.</string>
+    <string name="home_enable">Configurer la commande vocale</string>
+    <string name="home_settings">Paramètres d’accessibilité</string>
+    <string name="home_disclosure">OSKV Voice doit lire la fenêtre active pour repérer les boutons, les champs de texte et les listes. Elle peut contenir des données privées. Le service affiche une bulle et exécute uniquement tes commandes. OSKV n’enregistre pas ton écran.\n\nLe service vocal du téléphone peut transmettre l’audio à son fournisseur. Tu peux aussi utiliser le clavier. Tu peux désactiver OSKV Voice à tout moment dans Accessibilité.</string>
+    <string name="home_accept">Ouvrir les paramètres</string>
+    <string name="home_settings_missing">Ouvre Accessibilité dans les paramètres du téléphone et sélectionne OSKV Voice.</string>
+    <string name="home_bubble">Touche la bulle pour parler. Maintiens le doigt pour écrire ou fais-la glisser pour la déplacer. Dis « stop » pour la mettre en pause.</string>
+    <string name="home_resume_help">Parle ou utilise le clavier pour réafficher la bulle. Le service d’accessibilité reste activé pendant la pause.</string>
+    <string name="home_speak">Parler</string>
+    <string name="home_keyboard">Utiliser le clavier</string>
+    <string name="home_pause">Mettre la bulle en pause</string>
+    <string name="home_resume">Afficher la bulle</string>
+    <string name="home_privacy">Le service vocal du téléphone peut transmettre l’audio à son fournisseur. Le micro ne s’active qu’à ta demande.</string>
+    <string name="home_local_hint">Reconnaissance locale uniquement. Nécessite Android 12 ou plus et un moteur compatible avec la langue choisie déjà installée.</string>
+    <string name="home_examples">Une commande à la fois</string>
+    <string name="home_commands_fr">« Ouvre la calculatrice »\n« Écran d’accueil » ou « Retour »\n« Descends » ou « Remonte »\n« Appuie sur » suivi du nom exact du bouton\n« Écris » suivi du texte dans un champ vide sélectionné</string>
+    <string name="home_commands_en">« Open Calculator »\n« Home » ou « Back »\n« Scroll down » ou « Scroll up »\n« Tap » suivi du nom exact du bouton\n« Type » suivi du texte dans un champ vide sélectionné</string>
+    <string name="home_options">Voix et confirmation</string>
+    <string name="home_english">Reconnaître les commandes en anglais</string>
+    <string name="home_fr_selected">Parle en français.</string>
+    <string name="home_en_selected">Parle en anglais américain.</string>
+    <string name="home_offline">Reconnaissance sur le téléphone uniquement</string>
+    <string name="home_review">Vérifier chaque action</string>
+    <string name="home_warning">Si tu décoches cette option, l’ouverture des applications, la navigation et le défilement sont immédiats. Les appuis, la saisie et les recherches web nécessitent toujours ta confirmation.</string>
+</resources>

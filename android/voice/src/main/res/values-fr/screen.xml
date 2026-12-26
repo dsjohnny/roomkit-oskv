@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="screen_unsupported">Cette commande ne peut pas être appliquée à cet écran.</string>
+    <string name="screen_unavailable">L’application active est indisponible ou a changé. Ouvrez-la et réessayez.</string>
+    <string name="screen_protected">Cet écran est verrouillé, protégé ou susceptible de contenir des informations sensibles. Continuez manuellement.</string>
+    <string name="screen_complex">Le contenu est trop volumineux pour vérifier la cible. Ouvrez une vue plus simple.</string>
+    <string name="screen_ambiguous">Plusieurs éléments correspondent. Isolez la cible et réessayez.</string>
+    <string name="screen_no_button">Aucun bouton visible ne porte exactement ce libellé.</string>
+    <string name="screen_no_scroll">Aucune zone visible ne permet de défiler dans cette direction.</string>
+    <string name="screen_need_field">Sélectionnez d’abord un champ de texte vide et modifiable.</string>
+    <string name="screen_not_empty">Le champ sélectionné contient déjà du texte. Rien ne sera remplacé.</string>
+    <string name="screen_invalid_text">Le texte dicté est vide ou trop long pour ce champ.</string>
+    <string name="screen_area">la zone de défilement</string>
+    <string name="screen_field">le champ vide sélectionné</string>
+</resources>

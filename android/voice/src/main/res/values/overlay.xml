@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="overlay_speak">Speak to OSKV</string>
+    <string name="overlay_approve">Approve</string>
+    <string name="overlay_cancel">Cancel</string>
+    <string name="overlay_heading">OSKV   ·   Review within 30 seconds</string>
+</resources>

@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="voice_name">OSKV Voice</string>
+    <string name="voice_service_description">OSKV Voice displays a floating control and reads the active interface to carry out your spoken or typed commands. You can review each action. Taps, text entry and web searches always require a separate confirmation.</string>
+    <string name="home_subtitle">Android preview</string>
+    <string name="home_ready">Ready for a command</string>
+    <string name="home_paused">Bubble paused</string>
+    <string name="home_off">Connect OSKV Voice</string>
+    <string name="home_intro">In Accessibility, select OSKV Voice under installed services or apps and turn it on. Then return here.</string>
+    <string name="home_enable">Set up voice control</string>
+    <string name="home_settings">Accessibility settings</string>
+    <string name="home_disclosure">OSKV Voice needs access to the active window to identify buttons, text fields and scrollable lists. This can include private content. The service displays a floating control and performs only commands you request. OSKV does not record your screen.\n\nYour phone’s speech service may send audio to its provider. You can type instead. You can turn OSKV Voice off at any time in Accessibility.</string>
+    <string name="home_accept">Continue to settings</string>
+    <string name="home_settings_missing">Open Accessibility in your phone settings and select OSKV Voice.</string>
+    <string name="home_bubble">Tap the bubble to speak. Hold it to type or drag it to move. Say “stop” to pause it.</string>
+    <string name="home_resume_help">Use either input below to bring the bubble back. The accessibility service remains enabled while paused.</string>
+    <string name="home_speak">Speak</string>
+    <string name="home_keyboard">Use keyboard</string>
+    <string name="home_pause">Pause bubble</string>
+    <string name="home_resume">Show bubble</string>
+    <string name="home_privacy">Your phone’s speech service may send audio to its provider. The microphone is used only when you request it.</string>
+    <string name="home_local_hint">On-device speech only. Requires Android 12 or later and a compatible speech service with the selected language installed.</string>
+    <string name="home_examples">Try one command at a time</string>
+    <string name="home_commands_fr">“Ouvre la calculatrice”\n“Écran d’accueil” or “Retour”\n“Descends” or “Remonte”\n“Appuie sur” + the exact button label\n“Écris” + text in an empty, focused field</string>
+    <string name="home_commands_en">“Open Calculator”\n“Home” or “Back”\n“Scroll down” or “Scroll up”\n“Tap” + the exact button label\n“Type” + text in an empty, focused field</string>
+    <string name="home_options">Speech and confirmation</string>
+    <string name="home_english">Use English for speech</string>
+    <string name="home_fr_selected">Recognition language is French.</string>
+    <string name="home_en_selected">Recognition language is English (US).</string>
+    <string name="home_offline">On-device speech only</string>
+    <string name="home_review">Review every action</string>
+    <string name="home_warning">If turned off, launching apps, navigation and scrolling happen immediately. Taps, text entry and web searches always require confirmation.</string>
+</resources>

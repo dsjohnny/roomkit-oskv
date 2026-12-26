@@ -1,0 +1,15 @@
+<resources>
+    <style name="VoiceTheme" parent="android:style/Theme.Material.NoActionBar">
+        <item name="android:fontFamily">sans</item>
+        <item name="android:colorAccent">#70E5D2</item>
+        <item name="android:windowBackground">#0B1420</item>
+        <item name="android:navigationBarColor">#0B1420</item>
+        <item name="android:statusBarColor">#0B1420</item>
+    </style>
+    <style name="VoiceInputTheme" parent="VoiceTheme">
+        <item name="android:windowIsTranslucent">true</item>
+        <item name="android:windowBackground">@android:color/transparent</item>
+        <item name="android:windowNoTitle">true</item>
+        <item name="android:windowDisablePreview">true</item>
+    </style>
+</resources>

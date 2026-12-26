@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="speech_title">OSKV  /  Commande vocale</string>
+    <string name="speech_starting">Préparation du micro…</string>
+    <string name="speech_ready">Parle maintenant</string>
+    <string name="speech_heard">J’écoute…</string>
+    <string name="speech_processing">Reconnaissance en cours…</string>
+    <string name="speech_local">Reconnaissance sur le téléphone uniquement. OSKV écoute une seule commande.</string>
+    <string name="speech_provider">Une commande à la fois. Le service vocal du téléphone peut transmettre l’audio à son fournisseur.</string>
+    <string name="speech_permission">Autorise l’accès au micro pour parler. Si la demande ne s’affiche plus, vérifie les autorisations de l’application dans les paramètres.</string>
+    <string name="speech_unavailable">Aucun service vocal détecté. Active un service de reconnaissance vocale dans les paramètres Android ou utilise le clavier.</string>
+    <string name="speech_local_missing">La reconnaissance locale nécessite Android 12 ou une version ultérieure et un moteur compatible. Le clavier reste disponible.</string>
+    <string name="speech_network">Le service vocal ne peut pas se connecter. Vérifie la connexion ou utilise le clavier.</string>
+    <string name="speech_language">Reconnaissance indisponible dans cette langue. Vérifie les langues installées dans le service vocal.</string>
+    <string name="speech_no_match">Commande mal comprise. Réessaie.</string>
+    <string name="speech_busy">Le micro ou le service vocal est occupé. Ferme les autres applications vocales et réessaie.</string>
+    <string name="speech_failed">La reconnaissance vocale s’est interrompue. Réessaie ou utilise le clavier.</string>
+    <string name="speech_retry">Relancer le micro</string>
+    <string name="speech_keyboard">Utiliser le clavier</string>
+    <string name="speech_type">Saisis une commande</string>
+    <string name="speech_hint">Ouvre la calculatrice</string>
+    <string name="speech_submit">Utiliser cette commande</string>
+    <string name="speech_cancel">Annuler</string>
+    <string name="speech_expired">Session vocale expirée</string>
+</resources>

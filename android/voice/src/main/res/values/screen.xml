@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="screen_unsupported">This command cannot be applied to the current screen.</string>
+    <string name="screen_unavailable">The active app is unavailable or has changed. Open the app and try again.</string>
+    <string name="screen_protected">This screen is locked, restricted or may contain sensitive information. Continue manually.</string>
+    <string name="screen_complex">There is too much content to verify the target. Open a simpler view.</string>
+    <string name="screen_ambiguous">More than one control matches. Make the target unambiguous and try again.</string>
+    <string name="screen_no_button">No visible button matches that exact label.</string>
+    <string name="screen_no_scroll">No visible area can scroll in that direction.</string>
+    <string name="screen_need_field">Select an empty, editable text field first.</string>
+    <string name="screen_not_empty">The selected field already contains text. Nothing will be replaced.</string>
+    <string name="screen_invalid_text">The dictated text is empty or too long for this field.</string>
+    <string name="screen_area">the scrollable area</string>
+    <string name="screen_field">the selected empty field</string>
+</resources>
