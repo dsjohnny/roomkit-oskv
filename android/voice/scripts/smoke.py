@@ -72,13 +72,33 @@ class Emulator:
                 return len(re.findall(r"android\.widget\.Button\{\S+ V", block))
         return 0
 
+    def diagnostics(self):
+        # Only CI fixtures run here. Log state and geometry, never app content.
+        for component in (HOME, NOTES, INPUT):
+            print(component, "resumed", self.resumed(component), "buttons", self.button_count(component))
+        print("Bubble", self.window("OSKV bubble"), "review", self.window("OSKV review"))
+        for line in self.shell("dumpsys", "window", "windows").splitlines():
+            if "Window #" in line and ("OSKV" in line or "InputMethod" in line or BASE in line):
+                print(line.strip())
+        for line in self.shell("logcat", "-d", "-s", "ActivityTaskManager:I", "AndroidRuntime:E",
+                               "SpeechRecognitionManagerService:W", "WindowManager:W").splitlines():
+            if BASE in line or "FATAL EXCEPTION" in line or "Caused by:" in line:
+                print(line[:320])
+
     def command(self, density, typed=None):
         wait("the demo in front", lambda: self.resumed(NOTES))
         left, top, right, bottom = wait("the voice bubble", lambda: self.window("OSKV bubble"))
+        # A surface can exist before WindowManager finishes the app transition.
+        time.sleep(1)
+        if self.window("OSKV bubble") != (left, top, right, bottom):
+            raise RuntimeError("The voice bubble moved during startup.")
         x, y = (left + right) // 2, (top + bottom) // 2
+        print("Testing", "long press" if typed else "tap", "at", x, y, flush=True)
         if typed is not None:
-            self.shell("input", "swipe", x, y, x, y, 900)
-            wait("keyboard entry", lambda: self.resumed(INPUT) and self.button_count(INPUT) == 3)
+            self.shell("input", "swipe", x, y, x, y, 1400)
+            wait("the keyboard activity", lambda: self.resumed(INPUT))
+            wait("keyboard controls", lambda: self.button_count(INPUT) == 3)
+            time.sleep(0.5)
             self.shell("input", "text", typed.replace(" ", "%s"))
             self.shell("input", "keyevent", "KEYCODE_ENTER")
         else:
@@ -98,6 +118,7 @@ class Emulator:
         y = bottom - round(42 * density / 160)
         if not (left < x < right and top < y < bottom):
             raise RuntimeError("Invalid approval window bounds.")
+        time.sleep(0.4)
         self.shell("input", "tap", x, y)
         wait("dismissal of the review", lambda: self.window("OSKV review") is None)
 
@@ -140,6 +161,9 @@ def main():
         device.command(density)
         wait("the emulator launcher", lambda: device.resumed(launcher))
         print("A simulated French recognition result reached Home after approval.", flush=True)
+    except Exception:
+        device.diagnostics()
+        raise
     finally:
         # Undo the engine selection, unbind the service, then restore its master switch.
         for index in (2, 0, 1):
