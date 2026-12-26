@@ -1,0 +1,27 @@
+<resources>
+    <string name="app_name">OSKV Démo</string>
+    <string name="branding">OSKV</string>
+    <string name="subtitle">Démo non officielle hors ligne</string>
+    <string name="heading">Vérifier un geste</string>
+    <string name="instruction">Essayez d’ajouter une note fictive aux favoris. Seul l’aperçu ci-dessous peut changer.</string>
+    <string name="preview">NOTES FICTIVES</string>
+    <string name="note_one">Randonnée du dimanche</string>
+    <string name="note_two">Liste de courses</string>
+    <string name="note_one_body">Prévoir une carte et une gourde.</string>
+    <string name="note_two_body">Pommes, pain et café.</string>
+    <string name="saved">Dans les favoris</string>
+    <string name="unsaved">Hors favoris</string>
+    <string name="ready">Envie d’essayer ?</string>
+    <string name="prompt">Toucher l’étoile de la note « %1$s » ?</string>
+    <string name="remaining">Encore %1$d s</string>
+    <string name="start">Proposer un geste</string>
+    <string name="approve">Approuver</string>
+    <string name="cancel">Annuler</string>
+    <string name="change">Simuler un changement de cible</string>
+    <string name="done">Geste approuvé. La note est dans les favoris.</string>
+    <string name="cancelled">Geste annulé. La note reste inchangée.</string>
+    <string name="stale">La note a changé. Le geste a été annulé.</string>
+    <string name="expired">Délai dépassé. La note reste inchangée.</string>
+    <string name="reset">Réinitialiser la démo</string>
+    <string name="privacy">Aucun accès au réseau, au micro ou aux autres applications.</string>
+</resources>

@@ -1,0 +1,27 @@
+<resources>
+    <string name="app_name">OSKV Demo</string>
+    <string name="branding">OSKV</string>
+    <string name="subtitle">Unofficial offline demo</string>
+    <string name="heading">Review a tap</string>
+    <string name="instruction">Try adding a sample note to your favorites. Only the preview below can change.</string>
+    <string name="preview">SAMPLE NOTES</string>
+    <string name="note_one">Weekend hike</string>
+    <string name="note_two">Grocery list</string>
+    <string name="note_one_body">Pack a map and a water bottle.</string>
+    <string name="note_two_body">Apples, bread and coffee.</string>
+    <string name="saved">In favorites</string>
+    <string name="unsaved">Not in favorites</string>
+    <string name="ready">Ready to try?</string>
+    <string name="prompt">Tap the star on “%1$s”?</string>
+    <string name="remaining">%1$d s left</string>
+    <string name="start">Propose a gesture</string>
+    <string name="approve">Approve</string>
+    <string name="cancel">Cancel</string>
+    <string name="change">Simulate a target change</string>
+    <string name="done">Approved. The note is now in favorites.</string>
+    <string name="cancelled">Canceled. No tap was sent.</string>
+    <string name="stale">The note changed. The tap was canceled.</string>
+    <string name="expired">Time is up. No tap was sent.</string>
+    <string name="reset">Reset demo</string>
+    <string name="privacy">No network, microphone or access to other apps.</string>
+</resources>
