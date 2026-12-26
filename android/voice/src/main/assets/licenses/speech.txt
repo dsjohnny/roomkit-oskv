@@ -1,0 +1,14 @@
+OSKV Voice uses the following unmodified third-party software and model.
+
+Vosk Android 0.3.75, Alpha Cephei. Apache License 2.0.
+https://github.com/alphacep/vosk-api
+https://repo.maven.apache.org/maven2/com/alphacephei/vosk-android/0.3.75/
+
+French speech recognition model vosk-model-small-fr-0.22, Alpha Cephei.
+Apache License 2.0. https://alphacephei.com/vosk/models
+
+Java Native Access (JNA) 5.18.1, JNA contributors. Distributed here under
+Apache License 2.0, one of the two licenses offered by the project.
+https://github.com/java-native-access/jna/tree/5.18.1
+
+The Apache License is included in Apache-2.0.txt.
