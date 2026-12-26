@@ -58,7 +58,7 @@ Hands-free mode uses an offline French recognition model and fixed French prompt
 
 ## Build from a clean checkout
 
-Use Linux x86_64 with JDK 17 or 21, the Android SDK command-line tools, `ANDROID_HOME`, Rustup, Python 3, curl and a host C linker. The build script also includes a macOS host path. The repository pins [Rust](../rust-toolchain.toml) and the Gradle wrapper. Run from the repository root with the SDK tools on your path.
+Use Linux x86_64 with JDK 17 or 21, the Android SDK command-line tools, `ANDROID_HOME`, Rustup, Python 3.9 or later, curl and a host C linker. The build script also includes a macOS host path. The repository pins [Rust](../rust-toolchain.toml) and the Gradle wrapper. Run from the repository root with the SDK tools on your path.
 
 ```sh
 sdkmanager "platforms;android-36" "build-tools;35.0.0" "platform-tools" "ndk;28.2.13676358"
@@ -69,7 +69,7 @@ python3 voice/scripts/prepare-speech.py
 ./gradlew :voice:testDebugUnitTest :voice:lintDebug :voice:assembleDebug
 ```
 
-The [preparation script](voice/scripts/prepare-speech.py) verifies pinned SHA-256 values for the Vosk Android and JNA libraries and the French model. It runs automatically during the build as well. A cache hit needs no download. After Gradle dependencies are cached, use the Gradle offline option to forbid downloads. See the [third-party notices](voice/src/main/assets/licenses/speech.txt) and [synthetic benchmark](voice/benchmark/README.md).
+The [preparation script](voice/scripts/prepare-speech.py) verifies pinned SHA-256 values for the Vosk Android and JNA libraries and the French model. If Maven Central is unavailable, the two Android libraries can also come from its Google Cloud mirror with the same mandatory checksums. The script runs automatically during the build as well. A cache hit needs no download. After Gradle dependencies are cached, use the Gradle offline option to forbid downloads. See the [third-party notices](voice/src/main/assets/licenses/speech.txt) and [synthetic benchmark](voice/benchmark/README.md).
 
 The APK is at `voice/build/outputs/apk/debug/voice-debug.apk`. Transfer it to the test device or run `adb install -r voice/build/outputs/apk/debug/voice-debug.apk` with a single authorized test device connected. The native build compiles two Android libraries, a host library for JVM tests and the upstream Rust tests. Set `ANDROID_NDK_HOME` if the NDK is installed outside the SDK.
 

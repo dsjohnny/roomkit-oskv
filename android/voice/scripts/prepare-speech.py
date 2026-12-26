@@ -8,6 +8,7 @@ import tempfile
 
 
 MAVEN = "https://repo.maven.apache.org/maven2/"
+MAVEN_MIRROR = "https://maven-central.storage-download.googleapis.com/maven2/"
 MODEL = "vosk-model-small-fr-0.22.zip"
 ARTIFACTS = (
     ("aar/vosk-android-0.3.75.aar",
@@ -40,10 +41,23 @@ def prepare(output, offline):
         print(f"Preparing {name}", flush=True)
         with tempfile.TemporaryDirectory(dir=path.parent) as stage:
             download = Path(stage) / "download"
-            subprocess.run(["curl", "--fail", "--location", "--proto", "=https",
-                            "--silent", "--show-error", "--retry", "3",
-                            "--connect-timeout", "20", "--max-time", "600",
-                            "--output", str(download), url], check=True)
+            sources = [url]
+            if url.startswith(MAVEN):
+                # Hosted runners can share a Maven Central rate limit. Both
+                # sources must supply exactly the pinned bytes below.
+                sources.append(MAVEN_MIRROR + url[len(MAVEN):])
+            for source in sources:
+                result = subprocess.run([
+                    "curl", "--fail", "--location", "--proto", "=https",
+                    "--silent", "--show-error", "--retry", "3",
+                    "--connect-timeout", "20", "--max-time", "600",
+                    "--output", str(download), source
+                ], check=False)
+                if result.returncode == 0:
+                    break
+                download.unlink(missing_ok=True)
+            else:
+                raise SystemExit(f"Could not download {name} from the configured sources.")
             if digest(download) != expected:
                 raise SystemExit(f"SHA-256 mismatch for {name}. Refusing the download.")
             download.replace(path)
