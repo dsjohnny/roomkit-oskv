@@ -41,7 +41,7 @@ private val youtubePrefix = Regex(
 )
 private val youtubeSuffix = Regex("""(?i)[\s\p{Z}]+(?:sur|on)[\s\p{Z}]+you[\s\p{Z}]*tube[.?!]*$""")
 private val article = Regex("""^(?:le|la|les|l|the)(?: |$)""")
-private val open = Regex("""(?:ouvre|ouvrir|lance|lancer|open|launch) (.+)""")
+private val open = Regex("""(?:ouvre|ouvrir|ouvrons|lance|lancer|open|launch) (.+)""")
 private val tap = Regex("""(?:appuie sur|appui sur|appuyer sur|touche|clique sur|clic sur|tap|click|press) (.+)""")
 private val ambiguous = Regex(
     """(?:^| )(?:pas|jamais|not|never|et|ou|puis|ensuite|and|or|then|plutot|instead)(?: |$)"""

@@ -188,7 +188,10 @@ class Overlay(
         mic to layout
     }
 
-    fun review(title: String, detail: String, onApprove: () -> Unit, onCancel: () -> Unit): Boolean = show {
+    fun review(
+        title: String, detail: String, onApprove: () -> Unit, onCancel: () -> Unit,
+        voice: Boolean
+    ): Boolean = show {
         val area = workArea()
         val layout = params(
             "OSKV review", minOf(area.x, dp(520)), WRAP_CONTENT, Gravity.BOTTOM or Gravity.CENTER_HORIZONTAL
@@ -211,7 +214,8 @@ class Overlay(
                 if (bold) typeface = Typeface.DEFAULT_BOLD
             }, MATCH_PARENT, WRAP_CONTENT)
         }
-        line(service.getString(R.string.overlay_heading), 14f, mint, true, 0)
+        val heading = if (voice) R.string.hf_heading else R.string.overlay_heading
+        line(service.getString(heading), 14f, mint, true, 0)
         line(title, 21f, white, true, 10)
         line(detail, 16f, white, false, 6)
         val rowHeight = dp(84)

@@ -1,0 +1,22 @@
+<resources>
+    <string name="hf_start">Start hands-free</string>
+    <string name="hf_stop">Stop hands-free</string>
+    <string name="hf_title">Offline listening in French</string>
+    <string name="hf_disclosure">The microphone stays active to detect “OK RoomKit” on this unlocked phone. Voice processes sound locally without saving it. Nearby voices may trigger actions.\n\nWait for “Je t’écoute” or a beep, then speak in French. After each response, you have 15 seconds to continue. Confirmed searches go to Google or YouTube.\n\nSay “Stop” after a cue or use the notification to turn off the microphone. Locking the phone also ends the session.</string>
+    <string name="hf_accept">Start listening</string>
+    <string name="hf_channel">Hands-free listening</string>
+    <string name="hf_loading">Preparing the French model</string>
+    <string name="hf_waiting">Say OK RoomKit</string>
+    <string name="hf_cue">Wait for the cue</string>
+    <string name="hf_command">Speak now</string>
+    <string name="hf_review">Check the proposal</string>
+    <string name="hf_help">Speak French after the cue. Say “En veille” to wait for “OK RoomKit” or “Stop” to turn off the mic. Tapping the bubble ends hands-free mode.</string>
+    <string name="hf_answer">Say “Oui” or “Non”.</string>
+    <string name="hf_answer_search">Check the query, then say “Je confirme” or “Non”.</string>
+    <string name="hf_answer_touch">Touch to approve. Say “Non” to cancel.</string>
+    <string name="hf_permissions">Allow the microphone and notifications to use hands-free mode.</string>
+    <string name="hf_notifications">Enable OSKV Voice notifications so you can stop listening.</string>
+    <string name="hf_audio_error">Microphone unavailable. Close other voice apps and try again.</string>
+    <string name="hf_failed">Listening stopped. Check storage and microphone permission.</string>
+    <string name="hf_heading">OSKV   ·   15 seconds after the cue</string>
+</resources>

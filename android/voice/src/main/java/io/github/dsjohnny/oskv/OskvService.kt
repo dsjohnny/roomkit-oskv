@@ -31,12 +31,16 @@ class OskvService : AccessibilityService() {
     private var turn = 0L
     private var pendingWindow: Int? = null
     private var registered = false
+    private var local: HandsFreeService? = null
     var paused = true
         private set
 
     private val lockEvents = object : BroadcastReceiver() {
         override fun onReceive(context: Context, intent: Intent) {
-            if (intent.action == Intent.ACTION_SCREEN_OFF) clear()
+            if (intent.action == Intent.ACTION_SCREEN_OFF) {
+                HandsFreeService.active?.stopListening()
+                clear()
+            }
             if (intent.action == Intent.ACTION_USER_PRESENT && !paused) idle()
         }
     }
@@ -58,6 +62,7 @@ class OskvService : AccessibilityService() {
         getSystemService(PowerManager::class.java)?.isInteractive == true
 
     private fun clear() {
+        local = null
         handler.removeCallbacksAndMessages(null)
         VoiceSession.clear()
         pendingWindow = null
@@ -71,15 +76,18 @@ class OskvService : AccessibilityService() {
         Toast.makeText(this, text, Toast.LENGTH_LONG).show()
     }
 
-    private fun idle(info: String? = null) {
+    private fun idle(info: String? = null, cancelled: Boolean = false) {
+        val owner = local
         clear()
         if (active !== this || paused || !unlocked()) return
         if (!overlay.bubble()) note(getString(R.string.control_overlay))
         else if (info != null) note(info)
+        owner?.completed(info != null, cancelled)
     }
 
     fun pauseBubble() {
         paused = true
+        HandsFreeService.active?.stopListening()
         prefs.edit().putBoolean("paused", true).apply()
         clear()
     }
@@ -91,7 +99,7 @@ class OskvService : AccessibilityService() {
     }
 
     @Suppress("DEPRECATION")
-    private fun focusedWindow(): Int? = try {
+    internal fun focusedWindow(): Int? = try {
         val list = windows
         try {
             list.singleOrNull { it.isFocused && it.type == AccessibilityWindowInfo.TYPE_APPLICATION }?.id
@@ -102,7 +110,26 @@ class OskvService : AccessibilityService() {
         null
     }
 
+    internal fun submitLocal(owner: HandsFreeService, before: Int?, text: String) {
+        if (owner !== HandsFreeService.active || paused || !unlocked() || turn != 0L) {
+            owner.stopListening()
+            return
+        }
+        clear()
+        local = owner
+        turn = VoiceSession.nextTurn()
+        NativeTurn.begin(turn)
+        process(turn, before, text, 0)
+    }
+
+    internal fun endLocal(owner: HandsFreeService) {
+        if (local === owner) idle(cancelled = true)
+    }
+
+    internal fun canListen(): Boolean = active === this && turn == 0L && !paused && unlocked()
+
     fun speak(keyboard: Boolean) {
+        HandsFreeService.active?.stopListening()
         if (active !== this || paused || !unlocked()) return
         clear()
         val before = focusedWindow()
@@ -147,7 +174,8 @@ class OskvService : AccessibilityService() {
         val proposed = try {
             when (command) {
                 is VoiceCommand.Open -> Launcher.prepare(this, command.app)
-                is VoiceCommand.Search -> Launcher.search(this, command.query)
+                is VoiceCommand.Search -> Launcher.search(this, command.query, command.youtube)
+                is VoiceCommand.Media -> MediaActions.prepare(this, command)
                 VoiceCommand.Home -> global(R.string.control_home, GLOBAL_ACTION_HOME)
                 VoiceCommand.Back -> global(R.string.control_back, GLOBAL_ACTION_BACK)
                 VoiceCommand.Recents -> global(R.string.control_recents, GLOBAL_ACTION_RECENTS)
@@ -170,7 +198,8 @@ class OskvService : AccessibilityService() {
         val title = when (command) {
             is VoiceCommand.Open -> getString(R.string.control_open)
             is VoiceCommand.Tap -> getString(R.string.control_tap)
-            is VoiceCommand.Search -> getString(R.string.control_search)
+            is VoiceCommand.Search -> getString(if (command.youtube) R.string.control_youtube else R.string.control_search)
+            is VoiceCommand.Media -> getString(R.string.control_media)
             is VoiceCommand.Dictate -> getString(R.string.control_dictate)
             is VoiceCommand.Scroll -> getString(if (command.down) R.string.control_down else R.string.control_up)
             else -> getString(R.string.control_navigation)
@@ -181,17 +210,20 @@ class OskvService : AccessibilityService() {
         val mandatory = command is VoiceCommand.Search || command is VoiceCommand.Tap ||
             command is VoiceCommand.Dictate
         val window = if (needsWindow) before else null
-        propose(session, window, title, detail, mandatory, proposed.execute)
+        propose(session, window, title, detail, mandatory, SpokenReview.kindFor(command), proposed.execute)
     }
 
     private fun propose(
         session: Long, window: Int?, title: String, detail: String,
-        mandatory: Boolean, action: () -> Boolean
+        mandatory: Boolean, kind: SpokenReview.Kind, action: () -> Boolean
     ) {
         val id = review.propose(detail, SystemClock.elapsedRealtime())
         pendingWindow = window
+        var decided = false
         val dispatch = dispatch@{
-            if (turn != session) return@dispatch
+            if (turn != session || decided) return@dispatch
+            decided = true
+            local?.pauseCapture()
             pendingWindow = null
             overlay.hide()
             // Remove the overlay before inspecting the application again.
@@ -207,10 +239,20 @@ class OskvService : AccessibilityService() {
             Unit
         }
         if (!mandatory && !prefs.getBoolean("review", true)) return dispatch()
-        if (!overlay.review(title, detail, dispatch) { if (turn == session) idle() }) {
+        val cancel = { if (!decided && turn == session) idle(cancelled = true) }
+        val display = if (local == null) detail else {
+            val instruction = when (kind) {
+                SpokenReview.Kind.ORDINARY -> R.string.hf_answer
+                SpokenReview.Kind.SEARCH -> R.string.hf_answer_search
+                SpokenReview.Kind.TOUCH -> R.string.hf_answer_touch
+            }
+            detail + "\n" + getString(instruction)
+        }
+        if (!overlay.review(title, display, dispatch, cancel, voice = local != null)) {
             idle(getString(R.string.control_overlay))
             return
         }
+        local?.review(kind) { approved -> if (approved) dispatch() else cancel() }
         handler.postDelayed({
             if (turn == session) idle(getString(R.string.control_expired))
         }, GestureReview.TIMEOUT_MS)
@@ -227,7 +269,10 @@ class OskvService : AccessibilityService() {
     }
 
     override fun onInterrupt() {
-        if (active === this) idle()
+        if (active === this) {
+            HandsFreeService.active?.stopListening()
+            idle()
+        }
     }
 
     override fun onConfigurationChanged(newConfig: Configuration) {
@@ -240,6 +285,7 @@ class OskvService : AccessibilityService() {
         registered = false
         if (active === this) {
             active = null
+            HandsFreeService.active?.stopListening()
             clear()
         }
     }

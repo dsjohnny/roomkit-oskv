@@ -18,16 +18,16 @@
     <string name="home_keyboard">Utiliser le clavier</string>
     <string name="home_pause">Mettre la bulle en pause</string>
     <string name="home_resume">Afficher la bulle</string>
-    <string name="home_privacy">Le service vocal du téléphone peut transmettre l’audio à son fournisseur. Le micro ne s’active qu’à ta demande.</string>
-    <string name="home_local_hint">Reconnaissance locale uniquement. Nécessite Android 12 ou plus et un moteur compatible avec la langue choisie déjà installée.</string>
+    <string name="home_privacy">Le mode mains libres traite le français sur le téléphone. Avec la bulle, le service vocal Android peut transmettre l’audio à son fournisseur.</string>
+    <string name="home_local_hint">Bulle en mode local. Nécessite Android 12 ou plus et un moteur compatible avec la langue choisie déjà installée.</string>
     <string name="home_examples">Une commande à la fois</string>
-    <string name="home_commands_fr">« Ouvre la calculatrice »\n« Écran d’accueil » ou « Retour »\n« Descends » ou « Remonte »\n« Appuie sur » suivi du nom exact du bouton\n« Écris » suivi du texte dans un champ vide sélectionné</string>
+    <string name="home_commands_fr">« Ouvre la calculatrice »\n« Écran d’accueil » ou « Retour »\n« Descends » ou « Remonte »\n« Monte le volume »\n« Recherche sur YouTube jazz »\n« Appuie sur » suivi du nom exact du bouton\n« Écris » suivi du texte dans un champ vide sélectionné</string>
     <string name="home_commands_en">« Open Calculator »\n« Home » ou « Back »\n« Scroll down » ou « Scroll up »\n« Tap » suivi du nom exact du bouton\n« Type » suivi du texte dans un champ vide sélectionné</string>
     <string name="home_options">Voix et confirmation</string>
-    <string name="home_english">Reconnaître les commandes en anglais</string>
+    <string name="home_english">Bulle en anglais</string>
     <string name="home_fr_selected">Parle en français.</string>
-    <string name="home_en_selected">Parle en anglais américain.</string>
-    <string name="home_offline">Reconnaissance sur le téléphone uniquement</string>
+    <string name="home_en_selected">Bulle en anglais américain. Le mode mains libres reste en français.</string>
+    <string name="home_offline">Bulle en mode local uniquement</string>
     <string name="home_review">Vérifier chaque action</string>
-    <string name="home_warning">Si tu décoches cette option, l’ouverture des applications, la navigation et le défilement sont immédiats. Les appuis, la saisie et les recherches web nécessitent toujours ta confirmation.</string>
+    <string name="home_warning">Si tu décoches cette option, l’ouverture des applications, la navigation, le défilement et les commandes multimédias sont immédiats. Les appuis, la saisie et les recherches web nécessitent toujours ta confirmation.</string>
 </resources>

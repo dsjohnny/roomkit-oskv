@@ -25,7 +25,7 @@ class VoiceCommandTest {
         expect(VoiceCommand.Open("calculatrice"), "ouvre la calculatrice")
         expect(VoiceCommand.Open("parametres"), "Ouvre les paramètres !")
         expect(VoiceCommand.Open("appareil photo"), "ouvre l’appareil photo", "lance l'appareil photo")
-        expect(VoiceCommand.Open("youtube"), "lance YouTube", "Open YouTube.", "launch YouTube")
+        expect(VoiceCommand.Open("youtube"), "lance YouTube", "Open YouTube.", "launch YouTube", "ouvrons youtube")
         expect(VoiceCommand.Open("google maps"), "Open Google Maps")
     }
 

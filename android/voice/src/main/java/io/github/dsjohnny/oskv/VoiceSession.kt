@@ -13,9 +13,11 @@ internal object VoiceSession {
     private var current: Input? = null
     private val timeout = Runnable { current?.let { cancel(it.id) } }
 
+    fun nextTurn(): Long = serial.incrementAndGet()
+
     fun start(answer: (String?) -> Unit): Long {
         clear()
-        val id = serial.incrementAndGet()
+        val id = nextTurn()
         current = Input(id, answer)
         main.postDelayed(timeout, 80_000L)
         return id

@@ -1,9 +1,11 @@
 package io.github.dsjohnny.oskv
 
+import android.Manifest
 import android.app.Activity
 import android.app.AlertDialog
 import android.content.ActivityNotFoundException
 import android.content.Intent
+import android.content.pm.PackageManager
 import android.content.res.ColorStateList
 import android.graphics.Color
 import android.graphics.Typeface
@@ -26,7 +28,7 @@ import android.widget.TextView
 import android.widget.Toast
 import kotlin.math.roundToInt
 
-/** Setup and controls for one-shot voice sessions. Only VoiceInputActivity opens the mic. */
+/** Phone setup, one-shot input and explicit hands-free opt-in. */
 class VoiceHome : Activity() {
     private val preferences by lazy { getSharedPreferences("voice", MODE_PRIVATE) }
     private val mint = Color.parseColor("#70E5D2")
@@ -38,6 +40,8 @@ class VoiceHome : Activity() {
     private lateinit var controls: LinearLayout
     private lateinit var setup: Button
     private lateinit var pause: Button
+    private lateinit var handsFree: Button
+    private var startWhenVisible = false
     private lateinit var commands: TextView
     private lateinit var language: TextView
     private lateinit var privacy: TextView
@@ -54,6 +58,7 @@ class VoiceHome : Activity() {
     override fun onResume() {
         super.onResume()
         refresh.run()
+        startIfReady()
     }
 
     override fun onPause() {
@@ -63,7 +68,9 @@ class VoiceHome : Activity() {
 
     private fun syncControls() {
         val service = OskvService.active
+        val listening = HandsFreeService.active
         val title = when {
+            listening != null -> listening.status
             service == null -> R.string.home_off
             service.paused -> R.string.home_paused
             else -> R.string.home_ready
@@ -71,8 +78,10 @@ class VoiceHome : Activity() {
         if (title == lastState) return
         lastState = title
         state.setText(title)
-        state.setTextColor(if (title == R.string.home_ready) mint else white)
-        hint.setText(when (title) {
+        handsFree.setText(if (listening == null) R.string.hf_start else R.string.hf_stop)
+        handsFree.isEnabled = service != null
+        state.setTextColor(if (title == R.string.home_ready || listening != null) mint else white)
+        hint.setText(if (listening != null) R.string.hf_help else when (title) {
             R.string.home_ready -> R.string.home_bubble
             R.string.home_paused -> R.string.home_resume_help
             else -> R.string.home_intro
@@ -94,6 +103,57 @@ class VoiceHome : Activity() {
                     Toast.makeText(this, R.string.home_settings_missing, Toast.LENGTH_LONG).show()
                 }
             }.show()
+    }
+
+    private fun toggleHandsFree() {
+        HandsFreeService.active?.let {
+            it.stopListening()
+            syncControls()
+            return
+        }
+        AlertDialog.Builder(this)
+            .setTitle(R.string.hf_title)
+            .setMessage(R.string.hf_disclosure)
+            .setNegativeButton(android.R.string.cancel, null)
+            .setPositiveButton(R.string.hf_accept) { _, _ ->
+                val required = mutableListOf(Manifest.permission.RECORD_AUDIO)
+                if (Build.VERSION.SDK_INT >= 33) required.add(Manifest.permission.POST_NOTIFICATIONS)
+                val missing = required.filter { checkSelfPermission(it) != PackageManager.PERMISSION_GRANTED }
+                if (missing.isNotEmpty()) requestPermissions(missing.toTypedArray(), 52)
+                else {
+                    startWhenVisible = true
+                    startIfReady()
+                }
+            }.show()
+    }
+
+    override fun onRequestPermissionsResult(code: Int, permissions: Array<out String>, results: IntArray) {
+        super.onRequestPermissionsResult(code, permissions, results)
+        if (code != 52) return
+        if (results.isEmpty() || results.any { it != PackageManager.PERMISSION_GRANTED }) {
+            Toast.makeText(this, R.string.hf_permissions, Toast.LENGTH_LONG).show()
+            return
+        }
+        startWhenVisible = true
+        startIfReady()
+    }
+
+    override fun onWindowFocusChanged(hasFocus: Boolean) {
+        super.onWindowFocusChanged(hasFocus)
+        if (hasFocus) startIfReady()
+    }
+
+    private fun startIfReady() {
+        if (!startWhenVisible || !hasWindowFocus() || isFinishing || isDestroyed) return
+        startWhenVisible = false
+        val service = OskvService.active ?: return
+        if (service.paused) service.resumeBubble()
+        if (!service.canListen()) return
+        try {
+            startForegroundService(Intent(this, HandsFreeService::class.java))
+        } catch (_: RuntimeException) {
+            Toast.makeText(this, R.string.hf_failed, Toast.LENGTH_LONG).show()
+        }
     }
 
     private fun requestInput(keyboard: Boolean) {
@@ -156,7 +216,9 @@ class VoiceHome : Activity() {
         setup = button(R.string.home_enable, true, ::accessibility)
         main.add(setup, 16)
         controls = column()
-        controls.add(button(R.string.home_speak, true) { requestInput(false) }, 14)
+        handsFree = button(R.string.hf_start, true, ::toggleHandsFree)
+        controls.add(handsFree, 14)
+        controls.add(button(R.string.home_speak, false) { requestInput(false) }, 14)
         controls.add(button(R.string.home_keyboard) { requestInput(true) }, 8)
         pause = button(R.string.home_pause, false, ::toggleBubble)
         controls.add(pause, 8)
