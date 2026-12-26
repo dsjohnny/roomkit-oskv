@@ -6,6 +6,9 @@
     <queries>
         <package android:name="io.github.dsjohnny.oskv.voice" />
     </queries>
+    <instrumentation
+        android:name=".HandsFreeProbe"
+        android:targetPackage="io.github.dsjohnny.oskv.voicefixture" />
     <application
         android:allowBackup="false"
         android:label="OSKV CI speech fixture"

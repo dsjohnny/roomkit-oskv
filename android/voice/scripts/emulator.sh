@@ -29,4 +29,4 @@ adb shell wm dismiss-keyguard
 adb install packages/app-debug.apk
 adb install -g packages/voice-debug.apk
 adb install -t -g voicefixture/build/outputs/apk/debug/voicefixture-debug.apk
-python3 voice/scripts/smoke.py
+python3 voice/scripts/smoke.py --hands-free

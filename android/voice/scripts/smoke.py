@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Exercise the demo, voice and speech fixture debug APKs on a disposable English API 31 CI emulator only."""
 
+import argparse
 import os
 import re
 import shlex
@@ -16,10 +17,11 @@ SERVICE = f"{VOICE}/{BASE}.OskvService"
 HOME = f"{VOICE}/{BASE}.VoiceHome"
 INPUT = f"{VOICE}/{BASE}.VoiceInputActivity"
 NOTES = f"{DEMO}/{BASE}.MainActivity"
+HANDS_FREE = f"{VOICE}/{BASE}.HandsFreeService"
 
 
-def adb(*args):
-    return subprocess.check_output(["adb", *args], text=True, timeout=20).strip()
+def adb(*args, timeout=20):
+    return subprocess.check_output(["adb", *args], text=True, timeout=timeout).strip()
 
 
 class Emulator:
@@ -39,8 +41,8 @@ class Emulator:
             if not self.shell("pm", "path", package).startswith("package:"):
                 raise RuntimeError(f"Install the debug APK for {package} first.")
 
-    def shell(self, *args):
-        return adb("-s", self.serial, "shell", shlex.join(map(str, args)))
+    def shell(self, *args, timeout=20):
+        return adb("-s", self.serial, "shell", shlex.join(map(str, args)), timeout=timeout)
 
     def resumed(self, component):
         result = self.shell("dumpsys", "activity", "activities")
@@ -77,6 +79,7 @@ class Emulator:
         for component in (HOME, NOTES, INPUT):
             print(component, "resumed", self.resumed(component), "buttons", self.button_count(component))
         print("Bubble", self.window("OSKV bubble"), "review", self.window("OSKV review"))
+        print("Hands-free service, foreground, mic", self.hands_free_state())
         for line in self.shell("dumpsys", "window", "windows").splitlines():
             if "Window #" in line and ("OSKV" in line or "InputMethod" in line or BASE in line):
                 print(line.strip())
@@ -122,6 +125,48 @@ class Emulator:
         self.shell("input", "tap", x, y)
         wait("dismissal of the review", lambda: self.window("OSKV review") is None)
 
+    def hands_free_state(self):
+        services = self.shell("dumpsys", "activity", "services", VOICE)
+        running = HANDS_FREE in services
+        audio = self.shell("cmd", "appops", "get", VOICE, "RECORD_AUDIO")
+        return running, "isForeground=true" in services, "(running)" in audio
+
+    def probe(self, phase):
+        wait("Voice in front", lambda: self.resumed(HOME) and self.button_count(HOME) > 0)
+        output = self.shell("am", "instrument", "-w", "-r", "-e", "phase", phase,
+                            FIXTURE + "/.HandsFreeProbe", timeout=110)
+        for line in output.splitlines():
+            if line.startswith("INSTRUMENTATION_STATUS: expected="):
+                print(line, flush=True)
+        if f"INSTRUMENTATION_RESULT: oskv={phase}" not in output or "INSTRUMENTATION_CODE: -1" not in output:
+            raise RuntimeError("Failed the hands-free " + phase + " probe.")
+
+    def check_voice_avd(self):
+        # Run only on the fresh, silent AVD created by emulator.sh.
+        if os.environ.get("GITHUB_ACTIONS") != "true" or os.environ.get("RUNNER_ENVIRONMENT") != "github-hosted":
+            raise RuntimeError("Hands-free checks require the disposable GitHub runner.")
+        if adb("-s", self.serial, "emu", "avd", "name").splitlines()[:1] != ["voice_ci"]:
+            raise RuntimeError("Expected the voice_ci emulator.")
+
+    def hands_free(self):
+        self.start(HOME)
+        inactive = (False, False, False)
+        listening = (True, True, True)
+        wait("idle Voice audio", lambda: self.hands_free_state() == inactive)
+        self.probe("start")
+        wait("foreground listening", lambda: self.hands_free_state() == listening)
+        print("Local model ready. Android reports a foreground service and active virtual mic.", flush=True)
+        self.start(NOTES)
+        # Leave Voice behind the demo for more than one service health check.
+        time.sleep(2)
+        if not self.resumed(NOTES) or self.hands_free_state() != listening:
+            raise RuntimeError("Voice lost the virtual mic while the demo was in front.")
+        print("Hands-free mode remained active over the demo.", flush=True)
+        self.start(HOME)
+        self.probe("stop")
+        wait("release of the virtual mic and service", lambda: self.hands_free_state() == inactive)
+        print("Voice stopped listening and released the virtual mic.", flush=True)
+
 
 def wait(description, condition, timeout=15):
     until = time.monotonic() + timeout
@@ -134,7 +179,12 @@ def wait(description, condition, timeout=15):
 
 
 def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--hands-free", action="store_true", help="Check virtual microphone use in voice_ci")
+    options = parser.parse_args()
     device = Emulator()
+    if options.hands_free:
+        device.check_voice_avd()
     settings = ("enabled_accessibility_services", "accessibility_enabled", "voice_recognition_service")
     previous = [device.shell("settings", "get", "secure", key) for key in settings]
     if previous[0] not in ("", "null") or previous[1] not in ("0", "null"):
@@ -161,6 +211,8 @@ def main():
         device.command(density)
         wait("the emulator launcher", lambda: device.resumed(launcher))
         print("A simulated French recognition result reached Home after approval.", flush=True)
+        if options.hands_free:
+            device.hands_free()
     except Exception:
         device.diagnostics()
         raise
