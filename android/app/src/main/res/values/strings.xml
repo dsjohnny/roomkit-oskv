@@ -11,6 +11,8 @@
     <string name="note_two_body">Apples, bread and coffee.</string>
     <string name="saved">In favorites</string>
     <string name="unsaved">Not in favorites</string>
+    <string name="starred">★ %1$s</string>
+    <string name="unstarred">☆ %1$s</string>
     <string name="ready">Ready to try?</string>
     <string name="prompt">Tap the star on “%1$s”?</string>
     <string name="remaining">%1$d s left</string>

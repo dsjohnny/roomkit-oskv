@@ -163,7 +163,7 @@ class MainActivity : Activity() {
         }, 4)
         val state = getString(if (saved) R.string.saved else R.string.unsaved)
         card.add(label(16, if (saved) mint else muted, true).apply {
-            text = (if (saved) "★  " else "☆  ") + state
+            text = getString(if (saved) R.string.starred else R.string.unstarred, state)
             contentDescription = state
         }, 14)
     }
