@@ -1,8 +1,10 @@
 # OSKV Voice for Android
 
-An experimental Android contribution to [RoomKit OSKV](https://github.com/roomkit-live/roomkit-oskv). Tap the floating microphone on an unlocked phone, say **« Ouvre la calculatrice »** and check the proposed action. Touch **Approve** to open the calculator. Each command starts with a new tap.
+**0.2.0-alpha02** · [Roadmap](ROADMAP.md) · [Changes](CHANGELOG.md) · [Test a Galaxy S10](TESTING.md) · [Architecture](DESIGN.md)
 
-The Android client uses OSKV's [Rust gesture guard](../desktop/src/intent.rs) and [control vocabularies](../desktop/i18n), Android speech recognition and a small set of explicit commands. It works without a desktop, model server or API key. It cannot plan multi-step tasks or understand a screenshot.
+This independent contribution to [RoomKit OSKV](https://github.com/roomkit-live/roomkit-oskv) lets you control an unlocked Android phone with a small set of commands. Try **OK RoomKit** followed by **Ouvre la calculatrice**. Wait for the confirmation cue and say **Oui**. After the calculator opens, say **Accueil** at the next cue.
+
+The client uses OSKV's [Rust gesture guard](../desktop/src/intent.rs) and [control vocabularies](../desktop/i18n). It works without a desktop, model server or API key. It cannot plan multi-step tasks or understand a screenshot.
 
 ## Try Voice on a spare phone
 
@@ -10,9 +12,24 @@ Use a 64-bit ARM phone running Android 9 or later, or an x86_64 emulator. A Gala
 
 1. Install `voice-debug.apk` from your own build or a trusted [Android workflow](https://github.com/dsjohnny/roomkit-oskv/actions/workflows/android.yml?query=branch%3Afeat%2Fandroid) artifact. Choose a successful run. This is a debug build of `io.github.dsjohnny.oskv.voice`. Different signing keys require uninstalling the previous Voice build first, which resets its settings.
 2. Open **OSKV Voice** and tap **Set up voice control**. Read the disclosure. If you accept, find **OSKV Voice** under installed services or apps in Android Accessibility and enable it. Return to the app. No root, USB debugging or separate overlay permission is required.
-3. Leave **Review every action** enabled. French is the default speech language even on an English phone. Change the speech language in Voice if needed. The interface follows the phone's language.
-4. Tap the bubble, grant microphone access while using the app and wait for the listening prompt. Speak one command. Check the target and choose **Approve** or **Cancel** within 30 seconds. Drag the bubble to move it. Long-press it to type instead.
-5. Say **Stop** during a new listening session to pause the bubble. Open Voice and choose **Show bubble** to resume. To revoke access, disable the service in Android Accessibility.
+3. Leave **Review every action** enabled. Pick one of the two input modes below. The interface follows the phone's language.
+
+### Hands-free in French
+
+Select **Start hands-free** (Activer le mode mains libres). Read the disclosure, select **Start listening** and grant microphone access. Allow notifications on Android 13 or later. Leave space for the local model to unpack on first use. Wait for **Say OK RoomKit** or **Dis « OK RoomKit »**.
+
+1. Say **OK RoomKit** on its own, pronounced “OK roum kit”. Wait for **Je t’écoute** or a short beep. Speak after the cue.
+2. Say **Ouvre la calculatrice**. Check the displayed action. After the prompt say **Oui** or **Non**.
+3. At the next cue say **Accueil** or **Monte le volume**. There is no need to repeat the wake phrase during the 15-second command window.
+4. Say **En veille** or let that window expire to resume wake detection. The microphone stays active in standby. To stop listening, say **Stop** after a cue, use the notification, stop from Voice or lock the phone. Start again manually when needed.
+
+Review accepts **Oui** for navigation, app launches, media and scrolling. A **Je confirme** response is required for voice authorization of a web or YouTube search. Read the actual query on screen first. Dictation and taps on other apps require a touch. Say **Non** to cancel during any review. The spoken decision window lasts 15 seconds after the cue, within the overall 30-second gesture deadline.
+
+The microphone is live while listening for a wake phrase, command or answer. Wake detection is software-based and consumes battery. A nearby voice, recording or TV can trigger it. Do not rely on voice to authenticate the speaker. Test without personal accounts. Use a short press on the bubble to exit hands-free mode and switch to the Android recognizer.
+
+### Bubble or keyboard
+
+Tap the floating microphone for one command. Grant microphone access when requested. Drag the bubble to move it. Long-press it to type instead. Choose **Approve** or **Cancel** within 30 seconds. Say **Stop** in the bubble to pause it. Choose **Show bubble** to resume. French is the default. English recognition is available for this mode, independently of the French hands-free engine.
 
 ## Commands
 
@@ -24,28 +41,35 @@ Use a 64-bit ARM phone running Android 9 or later, or an x86_64 emulator. A Gala
 | Descends, Remonte | Scroll down, Scroll up | One supported scroll area |
 | Appuie sur Détails | Tap Details | One visible, enabled control with that exact label |
 | Écris bonjour | Type hello | A selected, empty, editable field |
+| Appuie sur le premier bouton | Tap the first button | Visible, identifiable first or second button, with touch review |
+| Monte le volume, Baisse le son | Volume up, Volume down | One media volume step outside calls |
+| Mets la vidéo en pause, Reprends la lecture | Pause playback, Resume playback | Request an action from the current media player |
+| Recherche sur YouTube jazz | Search YouTube for jazz | Search in the installed YouTube app |
 | Recherche météo Paris | Search for Paris weather | Open a Google query in a browser |
-| Aide, Stop | Help, Stop | Show Voice or pause the bubble |
+| Aide, Stop | Help, Stop | Show Voice or end the current listening mode |
 
-Unchecking **Review every action** lets app launches, navigation and scrolling run immediately. Taps, dictation and web searches always require touch approval. Some controls are reserved for manual input. Ambiguous names, changing screens, complex views and apps without accessible labels can prevent a command from running. Avoid personal accounts, sensitive data and consequential actions on this test build.
+Unchecking **Review every action** lets app launches, navigation, media and scrolling run immediately. Searches still require confirmation. Taps and dictation always require touch approval. Some controls are reserved for manual input. Ambiguous names, changing screens, complex views and apps without accessible labels can prevent a command from running. Avoid personal accounts, sensitive data and consequential actions on this test build.
 
 ## Privacy and permissions
 
-Enabling the accessibility service lets Voice inspect visible app controls and perform actions. A pause hides the bubble and cancels pending work. Android keeps the service enabled until you turn it off. Voice stores preferences, but no screen recordings, command history or audio files.
+The accessibility service can read the foreground interface, including private content, and perform actions. Stopping hands-free mode turns off its recorder. To revoke accessibility access, disable OSKV Voice in Android settings. The APK requests microphone access, the two foreground service permissions and notification access. Voice does not request Internet access, save recordings, persist transcripts or take screenshots.
 
-The only requested app permission is `RECORD_AUDIO`. The app has no Internet permission. The system speech provider can send audio off the device. **On-device speech only** requires Android 12 or later and a compatible recognizer with the selected language installed. If unavailable, Voice offers the keyboard and does not retry online. Your keyboard, the receiving application and the browser have their own data policies. An approved search shares the query with the browser and Google.
+Hands-free mode uses an offline French recognition model and fixed French prompts, with a beep when no compatible offline synthesis voice is available. The **bubble** uses Android's speech provider, which may send audio off the device. Its local-only option requires Android 12 or later and an installed on-device recognizer with language support. There is no automatic cloud fallback in local-only mode. The keyboard, receiving app and search providers have their own data policies.
 
 ## Build from a clean checkout
 
-Use Linux x86_64 with JDK 17 or 21, the Android SDK command-line tools, `ANDROID_HOME`, Rustup and a host C linker. The build script also includes a macOS host path. The repository pins [Rust](../rust-toolchain.toml) and the Gradle wrapper. Run from the repository root with the SDK tools on your path.
+Use Linux x86_64 with JDK 17 or 21, the Android SDK command-line tools, `ANDROID_HOME`, Rustup, Python 3, curl and a host C linker. The build script also includes a macOS host path. The repository pins [Rust](../rust-toolchain.toml) and the Gradle wrapper. Run from the repository root with the SDK tools on your path.
 
 ```sh
 sdkmanager "platforms;android-36" "build-tools;35.0.0" "platform-tools" "ndk;28.2.13676358"
 rustup toolchain install
 rustup target add aarch64-linux-android x86_64-linux-android
 cd android
+python3 voice/scripts/prepare-speech.py
 ./gradlew :voice:testDebugUnitTest :voice:lintDebug :voice:assembleDebug
 ```
+
+The [preparation script](voice/scripts/prepare-speech.py) verifies pinned SHA-256 values for the Vosk Android and JNA libraries and the French model. It runs automatically during the build as well. A cache hit needs no download. After Gradle dependencies are cached, use the Gradle offline option to forbid downloads. See the [third-party notices](voice/src/main/assets/licenses/speech.txt) and [synthetic benchmark](voice/benchmark/README.md).
 
 The APK is at `voice/build/outputs/apk/debug/voice-debug.apk`. Transfer it to the test device or run `adb install -r voice/build/outputs/apk/debug/voice-debug.apk` with a single authorized test device connected. The native build compiles two Android libraries, a host library for JVM tests and the upstream Rust tests. Set `ANDROID_NDK_HOME` if the NDK is installed outside the SDK.
 
@@ -53,7 +77,7 @@ The APK is at `voice/build/outputs/apk/debug/voice-debug.apk`. Transfer it to th
 
 The separate **OSKV Demo** package, `io.github.dsjohnny.oskv.demo`, has no permissions. It works offline and changes only a sample note. It can coexist with Voice. From the `android` directory, run `./gradlew :app:testDebugUnitTest :app:lintDebug :app:assembleDebug` to build it without Rust or the NDK.
 
-The [workflow](../.github/workflows/android.yml) builds both debug apps, checks signatures, permissions and native libraries, and exercises the service on a disposable Android 12 emulator. The downloadable archive contains the two APKs and SHA256SUMS for seven days. The test-only recognition service is excluded. No release is published. See [design](DESIGN.md) and [testing](TESTING.md) for coverage and limitations.
+The [workflow](../.github/workflows/android.yml) builds both debug apps, checks signatures, permissions and native libraries, and exercises the service on a disposable Android 12 emulator. The downloadable archive contains the two APKs and SHA256SUMS for seven days. The test-only recognition service is excluded. No release is published. See [testing](TESTING.md) for coverage and [release checks](RELEASING.md) before sharing a build.
 
 ## Contributing
 

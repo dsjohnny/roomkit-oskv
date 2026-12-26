@@ -1,6 +1,6 @@
 # OSKV — Talk to your computer.
 
-**Android preview in this fork.** [Try OSKV Voice](android/README.md) to control a test phone in French or English, or use the offline demo. The instructions, speech model and downloads below describe the upstream desktop app.
+**Android preview in this fork.** [Set up OSKV Voice](android/README.md) to try “OK RoomKit” on an unlocked phone. Hands-free recognition runs locally in French. [Roadmap](android/ROADMAP.md) · [Test plan](android/TESTING.md) · [Android changelog](android/CHANGELOG.md). The downloads and setup below are for the upstream desktop app.
 
 **See the next click before it happens.** OSKV is an open-source alternative to OpenAI Skydive. Speak or type in English or French. OSKV reads your screen and uses your mouse and keyboard.
 
