@@ -1,5 +1,7 @@
 # OSKV — Talk to your computer.
 
+**Android experiment.** Try the [offline gesture review demo](android/README.md) in this fork. It runs on sample notes only. The desktop downloads below are from the upstream project.
+
 **See the next click before it happens.** OSKV is an open-source alternative to OpenAI Skydive. Speak or type in English or French. OSKV reads your screen and uses your mouse and keyboard.
 
 > “Save this page as a PDF.”
