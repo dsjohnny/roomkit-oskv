@@ -1,6 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="voice_name">OSKV Voice</string>
     <string name="voice_service_description">OSKV Voice affiche une bulle et lit l’interface active pour exécuter tes commandes vocales ou écrites. Tu peux vérifier chaque geste. Les appels, brouillons SMS, réveils, minuteurs, itinéraires, appuis, saisies et recherches web exigent toujours une confirmation.</string>
     <string name="home_subtitle">Version de test Android</string>
     <string name="home_ready">Prêt à écouter</string>

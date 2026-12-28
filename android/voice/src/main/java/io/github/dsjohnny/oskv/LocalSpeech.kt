@@ -26,6 +26,7 @@ import java.util.zip.ZipInputStream
  */
 internal class LocalSpeech(
     context: Context,
+    private val wake: WakeSettings,
     private val onReady: () -> Unit,
     private val onWake: () -> Unit,
     private val onText: (String) -> Unit,
@@ -39,6 +40,7 @@ internal class LocalSpeech(
     private val audioLock = Any()
     private var recorder: AudioRecord? = null
     private var model: Model? = null
+    private var detector: RoomKitWake? = null
     private var started = false
     @Volatile private var closed = false
     @Volatile private var generation = 0L
@@ -53,6 +55,18 @@ internal class LocalSpeech(
                 if (closed) return@execute
                 LibVosk.setLogLevel(LogLevel.WARNINGS)
                 model = Model(path.absolutePath)
+                if (closed) return@execute
+                if (wake.roomKit) {
+                    try {
+                        detector = RoomKitWake(app, wake.targets, wake.sensitivity)
+                    } catch (_: Exception) {
+                        main.post { if (!closed) onError("wake") }
+                        return@execute
+                    } catch (_: LinkageError) {
+                        main.post { if (!closed) onError("wake") }
+                        return@execute
+                    }
+                }
                 main.post { if (!closed) onReady() }
             } catch (_: IOException) {
                 main.post { if (!closed) onError("model") }
@@ -72,25 +86,26 @@ internal class LocalSpeech(
         if (mode == Mode.PAUSED) return
         worker.execute {
             if (!current(id)) return@execute
+            val useRoomKit = wake.useRoomKit(mode)
+            val failure = if (useRoomKit) "wake" else "engine"
             val result = try {
-                val data = checkNotNull(model)
-                val decoder = when (mode) {
-                    Mode.WAKE -> Recognizer(data, RATE.toFloat(), WAKE_GRAMMAR)
-                    Mode.CONFIRM -> Recognizer(data, RATE.toFloat(), CONFIRM_GRAMMAR)
-                    else -> Recognizer(data, RATE.toFloat())
-                }
-                decoder.use {
-                    it.setWords(mode != Mode.COMMAND)
-                    capture(id, mode, it)
+                if (useRoomKit) {
+                    val native = checkNotNull(detector)
+                    native.reset()
+                    capture(id) { samples, count ->
+                        if (native.process(samples, count)) wake.phrase else null
+                    }
+                } else {
+                    recognize(id, mode)
                 }
             } catch (_: MicrophoneUnavailable) {
                 deliver(id) { onError("audio") }
                 return@execute
             } catch (_: Exception) {
-                deliver(id) { onError("engine") }
+                deliver(id) { onError(failure) }
                 return@execute
             } catch (_: LinkageError) {
-                deliver(id) { onError("engine") }
+                deliver(id) { onError(failure) }
                 return@execute
             }
             if (result != null) deliver(id) {
@@ -125,7 +140,33 @@ internal class LocalSpeech(
         }
     }
 
-    private fun capture(id: Long, mode: Mode, decoder: Recognizer): String? {
+    private fun recognize(id: Long, mode: Mode): String? {
+        val data = checkNotNull(model)
+        val decoder = when (mode) {
+            Mode.WAKE -> Recognizer(data, RATE.toFloat(), WAKE_GRAMMAR)
+            Mode.CONFIRM -> Recognizer(data, RATE.toFloat(), CONFIRM_GRAMMAR)
+            Mode.COMMAND -> Recognizer(data, RATE.toFloat())
+            Mode.PAUSED -> return null
+        }
+        return decoder.use {
+            decoder.setWords(mode != Mode.COMMAND)
+            capture(id) { samples, count ->
+                if (!decoder.acceptWaveForm(samples, count)) return@capture null
+                // Only complete utterances are eligible. Partial hypotheses never dispatch.
+                val result = JSONObject(decoder.result)
+                val text = result.optString("text").trim()
+                if (text.isEmpty()) return@capture null
+                when (mode) {
+                    Mode.WAKE -> text.takeIf { it == WAKE_WORDS && confident(result, it, 0.85) }
+                    Mode.COMMAND -> text
+                    Mode.CONFIRM -> if (text in ANSWERS && confident(result, text, 0.93)) text else "[unk]"
+                    Mode.PAUSED -> null
+                }
+            }
+        }
+    }
+
+    private fun capture(id: Long, process: (ShortArray, Int) -> String?): String? {
         if (!current(id)) return null
         val input = openRecorder()
         val samples = ShortArray(RATE / 10)
@@ -145,17 +186,7 @@ internal class LocalSpeech(
                 val count = input.read(samples, 0, samples.size, AudioRecord.READ_BLOCKING)
                 if (!current(id)) return null
                 if (count <= 0) throw MicrophoneUnavailable()
-                if (!decoder.acceptWaveForm(samples, count)) continue
-                // Only complete utterances are eligible. Partial hypotheses never dispatch.
-                val result = JSONObject(decoder.result)
-                val text = result.optString("text").trim()
-                if (text.isEmpty()) continue
-                when (mode) {
-                    Mode.WAKE -> if (text == WAKE_WORDS && confident(result, text, 0.85)) return text
-                    Mode.COMMAND -> return text
-                    Mode.CONFIRM -> return if (text in ANSWERS && confident(result, text, 0.93)) text else "[unk]"
-                    Mode.PAUSED -> return null
-                }
+                process(samples, count)?.let { return it }
             }
             return null
         } finally {
@@ -183,7 +214,15 @@ internal class LocalSpeech(
         closed = true
         stopRecorder()
         main.removeCallbacksAndMessages(null)
-        worker.execute { model?.close(); model = null }
+        worker.execute {
+            try {
+                detector?.close()
+            } finally {
+                detector = null
+                model?.close()
+                model = null
+            }
+        }
         worker.shutdown()
     }
 

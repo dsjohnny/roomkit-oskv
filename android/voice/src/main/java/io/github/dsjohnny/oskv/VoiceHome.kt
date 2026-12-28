@@ -21,6 +21,9 @@ import android.view.ViewGroup.LayoutParams.WRAP_CONTENT
 import android.view.WindowInsets
 import android.widget.Button
 import android.widget.CheckBox
+import android.widget.EditText
+import android.widget.RadioButton
+import android.widget.RadioGroup
 import android.widget.ImageView
 import android.widget.LinearLayout
 import android.widget.ScrollView
@@ -45,6 +48,7 @@ class VoiceHome : Activity() {
     private lateinit var commands: TextView
     private lateinit var language: TextView
     private lateinit var privacy: TextView
+    private lateinit var wakeSummary: TextView
     private var lastState = 0
 
     // Returning from Settings can precede onServiceConnected. Observe only while visible.
@@ -77,7 +81,9 @@ class VoiceHome : Activity() {
         }
         if (title == lastState) return
         lastState = title
-        state.setText(title)
+        if (listening != null && title == R.string.hf_waiting) {
+            state.text = getString(title, listening.wake.phrase)
+        } else state.setText(title)
         handsFree.setText(if (listening == null) R.string.hf_start else R.string.hf_stop)
         handsFree.isEnabled = service != null
         state.setTextColor(if (title == R.string.home_ready || listening != null) mint else white)
@@ -113,7 +119,7 @@ class VoiceHome : Activity() {
         }
         AlertDialog.Builder(this)
             .setTitle(R.string.hf_title)
-            .setMessage(R.string.hf_disclosure)
+            .setMessage(getString(R.string.hf_disclosure, WakeSettings.read(preferences).phrase))
             .setNegativeButton(android.R.string.cancel, null)
             .setPositiveButton(R.string.hf_accept) { _, _ ->
                 val required = mutableListOf(Manifest.permission.RECORD_AUDIO)
@@ -166,6 +172,88 @@ class VoiceHome : Activity() {
         val service = OskvService.active ?: return accessibility()
         if (service.paused) service.resumeBubble() else service.pauseBubble()
         syncControls()
+    }
+
+    private fun describeWake() {
+        val settings = WakeSettings.read(preferences)
+        val sensitivity = resources.getStringArray(R.array.wake_sensitivities)
+        wakeSummary.text = if (settings.roomKit) getString(
+            R.string.wake_summary, settings.phrase, sensitivity[WakeSettings.sensitivities.indexOf(settings.sensitivity)]
+        ) else getString(R.string.wake_summary_vosk)
+    }
+
+    private fun editWake() {
+        HandsFreeService.active?.stopListening()
+        syncControls()
+        val current = WakeSettings.read(preferences)
+        val form = column().apply { setPadding(dp(22), dp(12), dp(22), dp(16)) }
+        val scroll = ScrollView(this).apply { addView(form, MATCH_PARENT, WRAP_CONTENT) }
+        fun choice(title: String) = RadioButton(this).apply {
+            id = View.generateViewId()
+            text = title
+            setTextColor(white)
+            minHeight = dp(48)
+            filterTouchesWhenObscured = true
+        }
+        val roomKit = choice(getString(R.string.wake_roomkit))
+        val vosk = choice(getString(R.string.wake_vosk))
+        val engines = RadioGroup(this).apply {
+            addView(roomKit)
+            addView(vosk)
+            check(if (current.roomKit) roomKit.id else vosk.id)
+        }
+        form.add(engines)
+        val custom = column()
+        val phrase = EditText(this).apply {
+            id = View.generateViewId()
+            setText(current.customPhrase)
+            setTextColor(white)
+            setSingleLine()
+            isSaveEnabled = false
+            importantForAutofill = View.IMPORTANT_FOR_AUTOFILL_NO
+            minHeight = dp(48)
+        }
+        custom.add(label(R.string.wake_phrase, 16f, white).apply { labelFor = phrase.id })
+        custom.add(phrase, 4)
+        custom.add(label(R.string.wake_hint, 14f), 6)
+        custom.add(label(R.string.wake_sensitivity, 16f, white), 18)
+        val levels = resources.getStringArray(R.array.wake_sensitivities).map(::choice)
+        val sensitivity = RadioGroup(this).apply {
+            levels.forEach { addView(it) }
+            check(levels[WakeSettings.sensitivities.indexOf(current.sensitivity)].id)
+        }
+        custom.add(sensitivity, 4)
+        custom.add(label(R.string.wake_notice, 14f), 6)
+        form.add(custom, 12)
+        custom.visibility = if (current.roomKit) View.VISIBLE else View.GONE
+        engines.setOnCheckedChangeListener { _, selected ->
+            custom.visibility = if (selected == roomKit.id) View.VISIBLE else View.GONE
+        }
+        val dialog = AlertDialog.Builder(this)
+            .setTitle(R.string.wake_settings)
+            .setView(scroll)
+            .setNegativeButton(android.R.string.cancel, null)
+            .setPositiveButton(R.string.wake_save, null)
+            .create()
+        dialog.show()
+        dialog.getButton(AlertDialog.BUTTON_POSITIVE).apply {
+            filterTouchesWhenObscured = true
+            setOnClickListener {
+                val settings = WakeSettings.create(
+                    if (roomKit.isChecked) WakeSettings.ROOMKIT else WakeSettings.VOSK,
+                    WakeSettings.sensitivities[levels.indexOfFirst { it.isChecked }],
+                    if (roomKit.isChecked) phrase.text.toString() else current.customPhrase
+                )
+                if (settings == null) {
+                    phrase.requestFocus()
+                    phrase.error = getString(R.string.wake_hint)
+                    return@setOnClickListener
+                }
+                settings.save(preferences)
+                describeWake()
+                dialog.dismiss()
+            }
+        }
     }
 
     private fun syncOptions() {
@@ -231,6 +319,14 @@ class VoiceHome : Activity() {
         })
         favorites.add(label(R.string.home_phone_help, 15f, white), 12)
         page.add(favorites, 14)
+
+        val wake = card()
+        wake.add(button(R.string.wake_settings, action = ::editWake))
+        wakeSummary = label(R.string.wake_settings, 16f, white)
+        wake.add(wakeSummary, 12)
+        wake.add(label(R.string.wake_help, 14f), 8)
+        page.add(wake, 14)
+        describeWake()
 
         val examples = card()
         examples.add(label(R.string.home_examples, 19f, white))

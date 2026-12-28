@@ -32,6 +32,7 @@ internal class HandsFreeService : Service() {
 
     private val main = Handler(Looper.getMainLooper())
     private var speech: LocalSpeech? = null
+    val wake by lazy { WakeSettings.read(getSharedPreferences("voice", MODE_PRIVATE)) }
     private var cue: SpokenCue? = null
     private var mode = Mode.PAUSED
     private var observed: Int? = null
@@ -77,10 +78,14 @@ internal class HandsFreeService : Service() {
             startForeground(NOTIFICATION, note)
         }
         cue = SpokenCue(this)
-        speech = LocalSpeech(this, onReady = { standby() }, onWake = {
+        speech = LocalSpeech(this, wake, onReady = { standby() }, onWake = {
             if (mode == Mode.WAKE && usable()) prompt(Prompt.READY)
         }, onText = ::heard, onError = {
-            fail(if (it == "audio") R.string.hf_audio_error else R.string.hf_failed)
+            fail(when (it) {
+                "audio" -> R.string.hf_audio_error
+                "wake" -> R.string.wake_error
+                else -> R.string.hf_failed
+            })
         })
         speech?.start()
         main.postDelayed(object : Runnable {
@@ -111,7 +116,7 @@ internal class HandsFreeService : Service() {
         return Notification.Builder(this, CHANNEL)
             .setSmallIcon(android.R.drawable.ic_btn_speak_now)
             .setContentTitle(getString(R.string.voice_name))
-            .setContentText(getString(status))
+            .setContentText(getString(if (status == R.string.hf_waiting) R.string.wake_listening else status))
             .setContentIntent(open)
             .setOngoing(true)
             .setOnlyAlertOnce(true)

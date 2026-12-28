@@ -64,7 +64,7 @@
             android:theme="@style/VoiceInputTheme"
             android:exported="false"
             android:excludeFromRecents="true"
-            android:taskAffinity="io.github.dsjohnny.oskv.voice.input"
+            android:taskAffinity="${applicationId}.input"
             android:windowSoftInputMode="adjustResize" />
         <service
             android:name=".HandsFreeService"

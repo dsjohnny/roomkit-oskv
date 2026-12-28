@@ -1,0 +1,20 @@
+<resources>
+    <string name="wake_settings">Wake phrase</string>
+    <string name="wake_save">Save</string>
+    <string name="wake_summary">RoomKit · %1$s · %2$s</string>
+    <string name="wake_summary_vosk">Vosk · OK RoomKit</string>
+    <string name="wake_help">Opening these settings stops hands-free listening. Only standby uses the selected detector. Vosk handles commands and approvals.</string>
+    <string name="wake_roomkit">RoomKit with Kroko French</string>
+    <string name="wake_vosk">Vosk with “OK RoomKit”</string>
+    <string name="wake_phrase">Your French wake phrase</string>
+    <string name="wake_hint">Choose 2 to 6 words with at least 5 spoken sounds, up to 48 characters. For example, “Salut Marcel”.</string>
+    <string name="wake_sensitivity">Sensitivity</string>
+    <string-array name="wake_sensitivities">
+        <item>Cautious</item>
+        <item>Balanced</item>
+        <item>Responsive</item>
+    </string-array>
+    <string name="wake_notice">Higher sensitivity may trigger more false wakes. The Kroko ONNX model in this test build is for noncommercial use only.</string>
+    <string name="wake_error">RoomKit unavailable. Check your wake phrase, storage or select Vosk in Wake phrase.</string>
+    <string name="wake_listening">Listening for the wake phrase</string>
+</resources>

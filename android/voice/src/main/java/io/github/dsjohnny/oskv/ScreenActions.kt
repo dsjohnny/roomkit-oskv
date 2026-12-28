@@ -35,6 +35,7 @@ internal object ScreenGuard {
         "messaging", "dialer", "incallui", "contacts", "mms", "phone"
     )
     private val protectedApps = setOf(
+        "io.github.dsjohnny.oskv.voice", "io.github.dsjohnny.oskv.voice.lab",
         "android", "com.android.vending", "com.sec.android.app.samsungapps",
         "com.google.android.apps.authenticator2", "com.google.android.apps.walletnfcrel",
         "com.microsoft.azure.authenticator", "com.samsung.android.spay", "com.android.keychain"

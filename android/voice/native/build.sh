@@ -22,3 +22,4 @@ for pair in arm64-v8a:aarch64-linux-android x86_64:x86_64-linux-android; do
     rustc "${args[@]}" --target "$target" -C linker="$bins/${target}28-clang" \
         -C link-arg=-Wl,-z,max-page-size=16384 -o "$out/jniLibs/$abi/liboskv_turn.so"
 done
+bash native/build-wake.sh "$out" "$bins"

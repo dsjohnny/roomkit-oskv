@@ -1,0 +1,20 @@
+<resources>
+    <string name="wake_settings">Déclenchement vocal</string>
+    <string name="wake_save">Enregistrer</string>
+    <string name="wake_summary">RoomKit · %1$s · %2$s</string>
+    <string name="wake_summary_vosk">Vosk · OK RoomKit</string>
+    <string name="wake_help">Ces réglages arrêtent l’écoute mains libres. Seule la veille utilise le détecteur choisi. Vosk reconnaît les commandes et les confirmations.</string>
+    <string name="wake_roomkit">RoomKit avec Kroko français</string>
+    <string name="wake_vosk">Vosk avec « OK RoomKit »</string>
+    <string name="wake_phrase">Phrase de réveil en français</string>
+    <string name="wake_hint">Choisis de 2 à 6 mots avec au moins 5 sons, dans la limite de 48 caractères. Par exemple, « Salut Marcel ».</string>
+    <string name="wake_sensitivity">Sensibilité</string>
+    <string-array name="wake_sensitivities">
+        <item>Prudente</item>
+        <item>Équilibrée</item>
+        <item>Réactive</item>
+    </string-array>
+    <string name="wake_notice">Une sensibilité élevée peut provoquer davantage de déclenchements involontaires. Le modèle Kroko ONNX de cette version de test est réservé aux usages non commerciaux.</string>
+    <string name="wake_error">RoomKit indisponible. Vérifie la phrase et l’espace libre ou choisis Vosk dans Déclenchement vocal.</string>
+    <string name="wake_listening">En attente de la phrase de réveil</string>
+</resources>
