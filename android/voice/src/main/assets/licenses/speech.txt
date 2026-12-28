@@ -1,4 +1,30 @@
-OSKV Voice uses the following unmodified third-party software and model.
+OSKV Voice speech components
+
+Noncommercial test build. The Kroko ONNX model weights have separate
+terms from the code. Their inclusion does not make them MIT licensed.
+
+French wake phrase detection
+
+Banafo Kroko ASR, legacy French ONNX export dated 2025-08-06.
+This is the RoomKit Assistant wakeword-kroko-fr preset. Weights and tokens
+are unmodified. The provider identifies this export as noncommercial only.
+The CC BY-SA terms for the newer .data files do not apply to these files.
+Contact Banafo for commercial use and confirm rights before redistribution.
+https://huggingface.co/Banafo/Kroko-ASR/blob/de5691bd6bc42533dd620fca38ee09edb96b8e29/README.md
+https://github.com/k2-fsa/sherpa-onnx/releases/download/asr-models/sherpa-onnx-streaming-zipformer-fr-kroko-2025-08-06.tar.bz2
+
+RoomKit Rust and RoomKit Providers, Sylvain Boily. MIT license below.
+https://github.com/roomkit-live/roomkit-rs/tree/ed3f142f2fc3da66251974d44c822520dee9302c
+https://github.com/roomkit-live/roomkit-providers/tree/339731b3c82ab77642a747475e194b32391cc03d
+
+sherpa-onnx 2.0.4, k2-fsa contributors. Apache License 2.0.
+https://github.com/k2-fsa/sherpa-onnx/releases/tag/v2.0.4
+
+ONNX Runtime 1.28.2, Microsoft. MIT license below.
+https://github.com/microsoft/onnxruntime/tree/v1.28.2
+Additional third-party notices are in onnxruntime-notices.txt.
+
+French commands and confirmations
 
 Vosk Android 0.3.75, Alpha Cephei. Apache License 2.0.
 https://github.com/alphacep/vosk-api
@@ -12,3 +38,51 @@ Apache License 2.0, one of the two licenses offered by the project.
 https://github.com/java-native-access/jna/tree/5.18.1
 
 The Apache License is included in Apache-2.0.txt.
+
+RoomKit Rust and RoomKit Providers
+
+MIT License
+
+Copyright (c) 2026 Sylvain Boily
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+
+ONNX Runtime
+
+MIT License
+
+Copyright (c) Microsoft Corporation
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
