@@ -1,5 +1,15 @@
 # Test Android Voice
 
+## Compare RoomKit with Vosk on a Galaxy S10
+
+1. On a spare, unlocked S10, enable exactly one Voice accessibility service. Voice Lab and Voice store independent settings. Keep all direct calls disabled. Start in airplane mode, allow the microphone and wait for the displayed wake phrase.
+2. Select RoomKit with **OK RoomKit** and balanced sensitivity. Say the phrase at one metre, wait for the cue, ask for the time, then say **En veille**. Repeat 20 times. Count missed and unexpected activations, command failures and elapsed time to the cue separately.
+3. Repeat with Vosk selected inside the same app. Keep the speaker, distance and conditions fixed. Do a 30-minute standby run with each engine and one without listening, matching screen brightness and initial charge. Note battery change, heating and false wakes during conversation. Do not retain recordings.
+4. Switch back to RoomKit. Set **Salut Marcel**, save, restart and verify the previous phrase stays inactive. Repeat with cautious and responsive sensitivity. An unsupported phrase or failed initialization should stop the session. Choose Vosk manually if needed.
+5. Check interruption while loading, stop, lock and restart. Verify a wake alone, an expired approval and a previous session never execute a command. Restore the original app by disabling Lab in Accessibility before re-enabling Voice.
+
+See [host audio tests](voice/benchmark/README.md) for a separate, microphone-free check. The Android emulator only validates startup and lifecycle on virtual hardware.
+
 ## Galaxy S10 hands-free acceptance
 
 Use an unlocked spare phone without real accounts or private messages. Leave review enabled. Begin with the French interface if available. Record the OS, One UI version, APK hash, room conditions and approximate speaker distance. Do not copy transcripts or identifiers from other apps. No hardware run is implied by these instructions.

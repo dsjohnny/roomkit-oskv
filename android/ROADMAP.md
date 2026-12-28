@@ -12,12 +12,13 @@ This is the plan for the independent Android fork. It borrows the review loop fr
 | Voice alpha 1 | Talk or type on demand, then review one action | Desktop Rust guard, Kotlin tests and Android 12 emulator tap and simulated recognition |
 | Hands-free alpha 2 | Start an opt-in French session, wake locally, confirm by voice, chain commands and stop | Build from a clean checkout, unit and emulator checks, then the [S10 protocol](TESTING.md) |
 | Everyday commands alpha 3 | Review calls and SMS drafts, set timers and alarms, ask for a route, hear time, date and battery | Verify the recipient, opt-in, draft, microphone release and receiving apps with the [S10 checklist](TESTING.md) |
+| RoomKit wake alpha 4 | Choose a local RoomKit wake phrase and sensitivity or select the previous Vosk listener | Verify JNI, model integrity and repeat the [A/B protocol](TESTING.md) on the S10 |
 | Device beta | Use the phone in quiet and with background speech. Recover from calls, rotation and a busy microphone | Publish aggregate wake, latency, stability and power results. Fix every unintended action before expanding access |
 | Assistant preview | Optionally invoke Voice as the Android assistant on a supported test device | Explicit system selection, clean opt-out, no lock-screen actions. Keep the standalone mode available |
 | Guided tasks | Resolve a visible result by label or position, then perform a second requested step | New observation after every step. Stop on UI changes, private fields or uncertain effects. Compare a local approach with an optional provider behind separate consent |
 | Upstream proposal | Reproduce a short French and English demo from a clean checkout | Independent reviewer, notices, reproducible inputs, [release checks](RELEASING.md) and a written list of limitations |
 
-Stages are gated by evidence. Android release numbers are independent of the desktop version. The current target is **everyday commands alpha 3**. Physical acceptance and an upstream discussion are pending.
+Stages are gated by evidence. Android release numbers are independent of the desktop version. The current target is **RoomKit wake alpha 4**. Physical acceptance and an upstream discussion are pending.
 
 ## Device beta acceptance targets
 
@@ -36,7 +37,7 @@ Run the same build with the same speaker and distance. Keep the original results
 3. Save a few local route shortcuts such as *maison*. Always show the actual destination before passing it to Maps.
 4. Compose a calendar event in the calendar app with an explicit date and time. Leave saving to the user.
 
-These are proposals. None of these four workflows ships in alpha 3.
+These are proposals. None of these four workflows ships in alpha 4.
 
 ## Contribution boundaries
 

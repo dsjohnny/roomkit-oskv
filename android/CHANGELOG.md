@@ -6,6 +6,12 @@ Android builds use their own version sequence. See the [desktop changelog](../CH
 
 See the [roadmap and acceptance criteria](ROADMAP.md). No physical device is listed as verified yet.
 
+## 0.2.0-alpha04 - 2026-12-28
+
+* Connect the RoomKit Rust wake detector to the existing Android microphone worker. Load the pinned French Kroko model locally and use Vosk for follow-up speech and confirmation.
+* Add a custom phrase and three sensitivity levels. Allow explicit selection of Vosk standby. No change to device permissions.
+* Offer a separate ARM64 Lab install for comparing builds with different signers. Voice binaries with noncommercial weights stay out of public CI downloads.
+
 ## 0.2.0-alpha03 - 2026-12-26
 
 * Create encrypted voice favorites by hand or pick one phone number. Default to the dialer. Direct calling requires a separate opt-in per eligible French favorite, Android call permission and explicit approval on every request.

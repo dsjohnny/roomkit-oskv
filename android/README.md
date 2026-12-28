@@ -1,22 +1,30 @@
 # OSKV Voice for Android
 
-**0.2.0-alpha03** · [Roadmap](ROADMAP.md) · [Changes](CHANGELOG.md) · [Test a Galaxy S10](TESTING.md) · [Architecture](DESIGN.md)
+**0.2.0-alpha04** · [Roadmap](ROADMAP.md) · [Changes](CHANGELOG.md) · [Test a Galaxy S10](TESTING.md) · [Architecture](DESIGN.md)
 
 This independent contribution to [RoomKit OSKV](https://github.com/roomkit-live/roomkit-oskv) lets you control an unlocked Android phone with a small set of commands. Try **OK RoomKit** followed by **Ouvre la calculatrice**. Wait for the confirmation cue and say **Oui**. After the calculator opens, say **Accueil** at the next cue.
 
 The client uses OSKV's [Rust gesture guard](../desktop/src/intent.rs) and [control vocabularies](../desktop/i18n). It works without a desktop, model server or API key. It cannot plan multi-step tasks or understand a screenshot.
 
+## RoomKit wake phrases
+
+The default uses the upstream [RoomKit French detector](https://github.com/roomkit-live/roomkit-providers/tree/339731b3c82ab77642a747475e194b32391cc03d/crates/roomkit-providers-sherpa-onnx/src/wake) via JNI with the [Kroko wake model chosen by RoomKit Assistant](https://github.com/roomkit-live/roomkit-assistant/blob/main/src/roomkit_assistant/model_catalog.py). Vosk still recognizes commands and confirmation answers. Both engines run locally during hands-free use. The single-command bubble is a separate Android recognition path.
+
+**Noncommercial test build.** The [Kroko ONNX weight terms](https://huggingface.co/Banafo/Kroko-ASR/blob/de5691bd6bc42533dd620fca38ee09edb96b8e29/README.md) differ from the code license. Verify distribution rights before sharing a binary. The public workflow tests Voice and only publishes the permission-free demo. The [notices](voice/src/main/assets/licenses/speech.txt) identify the exact export.
+
 ## Try Voice on a spare phone
 
 Use a 64-bit ARM phone running Android 9 or later, or an x86_64 emulator. A Galaxy S10 is the first physical test target. See the [device checklist](TESTING.md) for what still needs verification on One UI.
 
-1. Install `voice-debug.apk` from your own build or a trusted [Android workflow](https://github.com/dsjohnny/roomkit-oskv/actions/workflows/android.yml?query=branch%3Afeat%2Fandroid) artifact. Choose a successful run. This is a debug build of `io.github.dsjohnny.oskv.voice`. Different signing keys require uninstalling the previous Voice build first, which resets its settings.
+1. Install a trusted local build. The standard debug package is `io.github.dsjohnny.oskv.voice`. An ARM64 side-by-side build called **OSKV Voice Lab** (`io.github.dsjohnny.oskv.voice.lab`) uses separate storage, favorites and permissions. If testing Lab, leave the original app installed and disable its accessibility service first. Select Lab throughout these instructions.
 2. Open **OSKV Voice** and tap **Set up voice control**. Read the disclosure. If you accept, find **OSKV Voice** under installed services or apps in Android Accessibility and enable it. Return to the app. No root, USB debugging or separate overlay permission is required.
 3. Leave **Review every action** enabled. Pick one of the two input modes below. The interface follows the phone's language.
 
 ### Hands-free in French
 
-Select **Start hands-free** (Activer le mode mains libres). Read the disclosure, select **Start listening** and grant microphone access. Allow notifications on Android 13 or later. Leave space for the local model to unpack on first use. Wait for **Say OK RoomKit** or **Dis « OK RoomKit »**.
+**Wake phrase** (Déclenchement vocal) stops the current session before making changes. RoomKit starts with **OK RoomKit** and balanced sensitivity. Use a short French phrase such as **Salut Marcel** (2 to 6 words, at least five spoken sounds, 48 characters maximum). Try cautious for false activations or responsive for missed wakes. Save and restart hands-free mode. Choose Vosk to compare the original fixed **OK RoomKit** detector. A RoomKit startup failure stops the session and reports an error. It never silently switches engines.
+
+Select **Start hands-free** (Activer le mode mains libres). Read the disclosure, select **Start listening** and grant microphone access. Allow notifications on Android 13 or later. Leave space for the local model to unpack on first use. Wait for **Say OK RoomKit** or **Dis « OK RoomKit »** with the default phrase. Substitute your own phrase below if configured.
 
 1. Say **OK RoomKit** on its own, pronounced “OK roum kit”. Wait for **Je t’écoute** or a short beep. Speak after the cue.
 2. Say **Ouvre la calculatrice**. Check the displayed action. After the prompt say **Oui** or **Non**.
@@ -76,7 +84,7 @@ Unchecking **Review every action** lets app launches, navigation, media and scro
 
 The accessibility service can read the foreground interface, including private content, and perform actions. Stopping hands-free mode turns off its recorder. To revoke accessibility access, disable OSKV Voice in Android settings. The APK declares microphone access, two foreground service permissions, the permission to post notifications, the Clock alarm permission and optional runtime call access. It has no permission to read the address book, send SMS or read location. Voice stores up to 50 manually selected favorites encrypted in private, non-backup storage. Remove entries in Voice without changing the system address book. Voice does not request Internet access, save recordings, persist transcripts or take screenshots.
 
-Hands-free mode uses an offline French recognition model and French prompts or device readings, with a beep when no compatible offline synthesis voice is available. The **bubble** uses Android's speech provider, which may send audio off the device. Its local-only option requires Android 12 or later and an installed on-device recognizer with language support. There is no automatic cloud fallback in local-only mode. The keyboard, receiving app and search providers have their own data policies.
+Hands-free mode uses offline French recognition and French prompts or device readings, with a beep when no compatible offline synthesis voice is available. The **bubble** uses Android's speech provider, which may send audio off the device. Its local-only option requires Android 12 or later and an installed on-device recognizer with language support. There is no automatic cloud fallback in local-only mode. The keyboard, receiving app and search providers have their own data policies.
 
 ## Build from a clean checkout
 
@@ -91,15 +99,17 @@ python3 voice/scripts/prepare-speech.py
 ./gradlew :voice:testDebugUnitTest :voice:lintDebug :voice:assembleDebug
 ```
 
-The [preparation script](voice/scripts/prepare-speech.py) verifies pinned SHA-256 values for the Vosk Android and JNA libraries and the French model. If Maven Central is unavailable, the two Android libraries can also come from its Google Cloud mirror with the same mandatory checksums. The script runs automatically during the build as well. A cache hit needs no download. After Gradle dependencies are cached, use the Gradle offline option to forbid downloads. See the [third-party notices](voice/src/main/assets/licenses/speech.txt) and [synthetic benchmark](voice/benchmark/README.md).
+The [preparation script](voice/scripts/prepare-speech.py) verifies the two AARs, Vosk, Kroko, Android Sherpa-ONNX libraries and the ONNX notices against pinned digests. Native and model archive members are verified individually. Cargo builds the [separate Android workspace](voice/native/wake/Cargo.toml) with its committed lockfile and pinned upstream revisions. A first build needs network access. For a cached build use Gradle `--offline` after populating both ABI targets.
 
-The APK is at `voice/build/outputs/apk/debug/voice-debug.apk`. Transfer it to the test device or run `adb install -r voice/build/outputs/apk/debug/voice-debug.apk` with a single authorized test device connected. The native build compiles two Android libraries, a host library for JVM tests and the upstream Rust tests. Set `ANDROID_NDK_HOME` if the NDK is installed outside the SDK.
+For a separate ARM64 test installation run `./gradlew -PoskvLab=true :voice:assembleDebug`. Both variants write to the same output path. Copy the first APK before building another variant.
+
+The APK is at `voice/build/outputs/apk/debug/voice-debug.apk`. Transfer it to the test device or run `adb install -r voice/build/outputs/apk/debug/voice-debug.apk` with a single authorized test device connected. The native build compiles the wake and gesture bridges for both ABIs, a host library for JVM tests and the upstream Rust tests. Set `ANDROID_NDK_HOME` if the NDK is installed outside the SDK.
 
 ## Offline demo and automated checks
 
 The separate **OSKV Demo** package, `io.github.dsjohnny.oskv.demo`, has no permissions. It works offline and changes only a sample note. It can coexist with Voice. From the `android` directory, run `./gradlew :app:testDebugUnitTest :app:lintDebug :app:assembleDebug` to build it without Rust or the NDK.
 
-The [workflow](../.github/workflows/android.yml) builds both debug apps, checks signatures, permissions and native libraries, and exercises the service on a disposable Android 12 emulator. The downloadable archive contains the two APKs and SHA256SUMS for seven days. The test-only recognition service is excluded. No release is published. See [testing](TESTING.md) for coverage and [release checks](RELEASING.md) before sharing a build.
+The [workflow](../.github/workflows/android.yml) builds both debug apps, checks signatures, permissions and native libraries, and exercises the service on a disposable Android 12 emulator. The downloadable archive contains the demo APK and its SHA256SUMS for seven days. The test-only recognition service is excluded. No release is published. See [testing](TESTING.md) for coverage and [release checks](RELEASING.md) before sharing a build.
 
 ## Contributing
 

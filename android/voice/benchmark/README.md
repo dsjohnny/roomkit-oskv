@@ -1,4 +1,27 @@
-# French speech regression probe
+# French speech regression probes
+
+## RoomKit wake phrases (alpha 4)
+
+[RoomKitProbe.java](RoomKitProbe.java) invokes the same JNI entry points as Android on a Linux x86_64 host. It checks bad frame lengths, independent streams, close and stale-session handling. Each input must be a synthetic 16 kHz, mono, signed little-endian PCM16 file without a header. Supply both target and unrelated phrases. The probe appends silence for decoder lookahead. It prints sample numbers and aggregate hits, never audio or recognized text.
+
+Run from the repository root with the pinned Rust toolchain, JDK 17+ and a C++ linker. To pin the Linux library as well, use the [Sherpa 2.0.4 static archive](https://github.com/k2-fsa/sherpa-onnx/releases/download/v2.0.4/sherpa-onnx-v2.0.4-linux-x64-static-lib.tar.bz2) with SHA-256 `26b2dcc7d07885bf3d0662c656bd6f8bdd24f83dad024fead68b1571aba052ed`. Set `SHERPA_ONNX_LIB_DIR` to its extracted absolute `lib` directory. Android builds use separate, verified shared libraries.
+
+```sh
+cd android/voice
+python3 scripts/prepare-speech.py
+export OSKV_KROKO_DIR="$PWD/build/generated/speech/assets/kroko"
+cargo test --locked --release --manifest-path native/wake/Cargo.toml -- --include-ignored
+cargo build --locked --release --manifest-path native/wake/Cargo.toml
+mkdir -p build/probe
+javac --release 17 -d build/probe benchmark/RoomKitProbe.java
+java -Xcheck:jni -Djava.library.path="$PWD/native/wake/target/release" -cp build/probe \
+  io.github.dsjohnny.oskv.RoomKitProbe "$OSKV_KROKO_DIR" balanced 'OK RoomKit|OK Roum Kit' \
+  /path/to/positive.pcm /path/to/negative.pcm
+```
+
+A hit on sample 1 and no hit on sample 2 are the intended outcome. `first_ms` is the input frame position of the first detection, not a latency measurement. Check a custom phrase by replacing the default pair with `Salut Marcel`. No OSKV action is invoked. Test acoustic performance separately [on a phone](../../TESTING.md).
+
+## Vosk baseline and confirmation grammar
 
 The [synthetic probe](synthetic.py) synthesizes 57 fixed French phrases per voice and
 feeds each waveform into the small French Vosk model. It runs on a development

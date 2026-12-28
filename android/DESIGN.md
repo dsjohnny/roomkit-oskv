@@ -10,11 +10,11 @@
 
 [HandsFreeService](voice/src/main/java/io/github/dsjohnny/oskv/HandsFreeService.kt) uses an unexported microphone foreground service and an ongoing notification. A user starts it from VoiceHome while unlocked. It checks accessibility, microphone access, the keyguard, screen power and audio mode. It is not sticky. Removing the task, stopping the service, pausing Voice, disabling accessibility or locking the screen invalidates the listening session.
 
-[LocalSpeech](voice/src/main/java/io/github/dsjohnny/oskv/LocalSpeech.kt) unpacks the verified French model in app-private storage and owns a single audio worker. PCM is consumed in 100 ms frames at 16 kHz. A generation counter rejects late callbacks from a previous recording. The worker releases the recorder before delivering a final result. No transcript or recording is written to storage.
+[LocalSpeech](voice/src/main/java/io/github/dsjohnny/oskv/LocalSpeech.kt) stages the verified French models in app-private storage and owns a single audio worker. PCM is consumed in 100 ms frames at 16 kHz. A generation counter rejects late callbacks from a previous recording. The worker releases the recorder before delivering a final result. No transcript or recording is written to storage.
 
 | Listening state | Accepted input | Next action |
 | --- | --- | --- |
-| Standby | Final “ok room kit” with every word at or above 0.85 confidence | Stop capture and play a fixed cue |
+| Standby | RoomKit phonetic detection of the configured phrase, or an explicit Vosk selection with a final “ok room kit” and each word at confidence 0.85 or higher | Stop capture and play a fixed cue |
 | Cue | No user speech | Wait for synthesis or a tone to end, then enable the next decoder |
 | Command | One final French transcript within 15 seconds | Submit a fresh OSKV turn. Silence returns to standby |
 | Review | One complete allowed answer with every word at or above 0.93 confidence | Check the proposal ID and deadlines. Unrecognized speech cannot extend the window |
@@ -25,6 +25,14 @@
 
 [SpokenReview](voice/src/main/java/io/github/dsjohnny/oskv/SpokenReview.kt) accepts an isolated “Oui” for ordinary actions. Searches, calls, SMS drafts, timers, alarms and route previews require “Je confirme” or “Oui je confirme”. A tap in another app or a dictation can be rejected by voice but cannot be approved by voice. A review expires on the earlier of the spoken deadline and the overall proposal deadline. Two consecutive failed commands return to standby to limit retries in a noisy room. The microphone stays off during dispatch. A manual decision consumes the same proposal as a spoken one.
 
+## RoomKit integration
+
+[RoomKitWake](voice/src/main/java/io/github/dsjohnny/oskv/RoomKitWake.kt) installs four pinned Kroko files in a private non-backup directory. On first use they are staged and verified before an atomic rename. The [Rust bridge](voice/native/wake/src/lib.rs) uses the upstream `SherpaOnnxWakeWordDetector::kroko_fr` directly. Its temporary vocabulary uses the app cache. A bounded JNI call copies up to 1,600 signed 16-bit mono samples at 16 kHz. Only a hit, miss or failure returns to Android. The Android worker keeps sole ownership of the microphone. The provider handles phonetic matching. Android controls when to stop, prompt, listen and review.
+
+Starting a new detector invalidates the previous session ID. An old callback cannot close or feed the new detector. There is no rolling replay into command mode. Wait for the cue even if the wake phrase occurs in the middle of a sentence. The wake result cannot approve a gesture. A fresh Vosk review recognizer handles the subsequent answer.
+
+The three maximum phonetic distances (0.0625, 0.125 and 0.16) follow RoomKit Assistant. A lower distance is stricter. The selected engine and phrase live in private preferences. The ongoing notification omits custom phrases. Changing the detector stops listening. The two engines are alternatives during standby, never parallel wake listeners.
+
 ## One command, one decision
 
 1. [OskvService](voice/src/main/java/io/github/dsjohnny/oskv/OskvService.kt) removes the bubble, records the focused app window ID and starts a fresh session. The input activity has a separate task affinity and is private to the app.
@@ -32,7 +40,7 @@
 3. [VoiceCommand](voice/src/main/java/io/github/dsjohnny/oskv/VoiceCommand.kt) recognizes a finite grammar. Dictation, message and search payloads are data. The dispatcher consults both desktop control vocabularies for stop phrases and labels requiring manual action.
 4. App launches resolve a unique launcher activity. Back, scroll, tap and dictation require the original focused window after input. [ScreenActions](voice/src/main/java/io/github/dsjohnny/oskv/ScreenActions.kt) resolves a single semantic target for the last three. Home and Recents are global Android actions.
 5. [GestureReview](app/src/main/java/io/github/dsjohnny/oskv/GestureReview.kt) binds an ID, a description and a monotonic deadline. The bubble requires touch review by default. Hands-free uses the answer policy above. Quick mode skips the prompt only for launches, navigation, media and scrolling. Stopping and opening help do not need approval.
-6. After dismissing the review overlay, the dispatcher checks lock state, expiry and window identity. The [JNI adapter](voice/native/bridge.rs) uses [OSKV GestureTurn](../desktop/src/intent.rs) to allow one claim for the current turn. Only numeric identifiers cross JNI. An app launch checks the resolved component again. A semantic gesture rechecks the visible app, tree revision and target before calling Android's accessibility action.
+6. After dismissing the review overlay, the dispatcher checks lock state, expiry and window identity. The [JNI adapter](voice/native/bridge.rs) uses [OSKV GestureTurn](../desktop/src/intent.rs) to allow one claim for the current turn. Only numeric identifiers cross the gesture JNI interface. An app launch checks the resolved component again. A semantic gesture rechecks the visible app, tree revision and target before calling Android's accessibility action.
 7. Cancellation, locking, a configuration change or service disconnection discards pending state. There is no automatic retry of a dispatched action.
 
 ## Calls and drafts
