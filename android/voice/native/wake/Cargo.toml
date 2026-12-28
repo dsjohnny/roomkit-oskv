@@ -1,0 +1,22 @@
+[package]
+name = "oskv-wake"
+version = "0.1.0"
+edition = "2024"
+publish = false
+license = "MIT"
+
+[lib]
+crate-type = ["cdylib"]
+
+[dependencies]
+jni = "0.21.1"
+roomkit = { git = "https://github.com/roomkit-live/roomkit-rs", rev = "ed3f142f2fc3da66251974d44c822520dee9302c" }
+roomkit-providers-sherpa-onnx = { git = "https://github.com/roomkit-live/roomkit-providers", rev = "339731b3c82ab77642a747475e194b32391cc03d" }
+tempfile = "3.27.0"
+
+[profile.release]
+opt-level = "s"
+strip = "symbols"
+codegen-units = 16
+
+[workspace]
