@@ -70,6 +70,9 @@ class VoiceHome : Activity() {
         super.onPause()
     }
 
+    // The test build can coexist with Voice. Name the exact service in Settings.
+    private fun setupText(id: Int) = getString(id, getString(R.string.voice_name))
+
     private fun syncControls() {
         val service = OskvService.active
         val listening = HandsFreeService.active
@@ -81,17 +84,20 @@ class VoiceHome : Activity() {
         }
         if (title == lastState) return
         lastState = title
-        if (listening != null && title == R.string.hf_waiting) {
-            state.text = getString(title, listening.wake.phrase)
-        } else state.setText(title)
+        state.text = when {
+            listening != null && title == R.string.hf_waiting -> getString(title, listening.wake.phrase)
+            title == R.string.home_off -> setupText(title)
+            else -> getString(title)
+        }
         handsFree.setText(if (listening == null) R.string.hf_start else R.string.hf_stop)
         handsFree.isEnabled = service != null
         state.setTextColor(if (title == R.string.home_ready || listening != null) mint else white)
-        hint.setText(if (listening != null) R.string.hf_help else when (title) {
-            R.string.home_ready -> R.string.home_bubble
-            R.string.home_paused -> R.string.home_resume_help
-            else -> R.string.home_intro
-        })
+        hint.text = when {
+            listening != null -> getString(R.string.hf_help)
+            title == R.string.home_ready -> getString(R.string.home_bubble)
+            title == R.string.home_paused -> getString(R.string.home_resume_help)
+            else -> setupText(R.string.home_intro)
+        }
         controls.visibility = if (service != null) View.VISIBLE else View.GONE
         setup.visibility = if (service == null) View.VISIBLE else View.GONE
         pause.setText(if (service?.paused == true) R.string.home_resume else R.string.home_pause)
@@ -100,13 +106,13 @@ class VoiceHome : Activity() {
     private fun accessibility() {
         AlertDialog.Builder(this)
             .setTitle(R.string.home_settings)
-            .setMessage(R.string.home_disclosure)
+            .setMessage(setupText(R.string.home_disclosure))
             .setNegativeButton(android.R.string.cancel, null)
             .setPositiveButton(R.string.home_accept) { _, _ ->
                 try {
                     startActivity(Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS))
                 } catch (_: ActivityNotFoundException) {
-                    Toast.makeText(this, R.string.home_settings_missing, Toast.LENGTH_LONG).show()
+                    Toast.makeText(this, setupText(R.string.home_settings_missing), Toast.LENGTH_LONG).show()
                 }
             }.show()
     }
@@ -293,11 +299,11 @@ class VoiceHome : Activity() {
         page.add(header)
 
         val main = card()
-        state = label(R.string.home_off, 22f, white).apply {
+        state = label(R.string.voice_name, 22f, white).apply {
             accessibilityLiveRegion = View.ACCESSIBILITY_LIVE_REGION_POLITE
         }
         main.add(state)
-        hint = label(R.string.home_intro)
+        hint = label(R.string.home_intro).apply { text = setupText(R.string.home_intro) }
         main.add(hint, 6)
         privacy = label(R.string.home_privacy, 14f)
         main.add(privacy, 10)

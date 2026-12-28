@@ -4,13 +4,13 @@
     <string name="home_subtitle">Android preview</string>
     <string name="home_ready">Ready for a command</string>
     <string name="home_paused">Bubble paused</string>
-    <string name="home_off">Connect OSKV Voice</string>
-    <string name="home_intro">In Accessibility, select OSKV Voice under installed services or apps and turn it on. Then return here.</string>
+    <string name="home_off">Connect %1$s</string>
+    <string name="home_intro">In Accessibility, select %1$s under installed services or apps and turn it on. Then return here.</string>
     <string name="home_enable">Set up voice control</string>
     <string name="home_settings">Accessibility settings</string>
-    <string name="home_disclosure">OSKV Voice needs access to the active window to identify buttons, text fields and scrollable lists. This can include private content. The service displays a floating control and performs only commands you request. OSKV does not record your screen.\n\nYour phone’s speech service may send audio to its provider. You can type instead. You can turn OSKV Voice off at any time in Accessibility.</string>
+    <string name="home_disclosure">%1$s needs access to the active window to identify buttons, text fields and scrollable lists. This can include private content. The service displays a floating control and performs only commands you request. OSKV does not record your screen.\n\nYour phone’s speech service may send audio to its provider. You can type instead. You can turn %1$s off at any time in Accessibility.</string>
     <string name="home_accept">Continue to settings</string>
-    <string name="home_settings_missing">Open Accessibility in your phone settings and select OSKV Voice.</string>
+    <string name="home_settings_missing">Open Accessibility in your phone settings and select %1$s.</string>
     <string name="home_bubble">Tap the bubble to speak. Hold it to type or drag it to move. Say “stop” to pause it.</string>
     <string name="home_resume_help">Use either input below to bring the bubble back. The accessibility service remains enabled while paused.</string>
     <string name="home_speak">Speak</string>

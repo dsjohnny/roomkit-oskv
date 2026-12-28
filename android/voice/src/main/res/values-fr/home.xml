@@ -4,13 +4,13 @@
     <string name="home_subtitle">Version de test Android</string>
     <string name="home_ready">Prêt à écouter</string>
     <string name="home_paused">Bulle en pause</string>
-    <string name="home_off">Activer OSKV Voice</string>
-    <string name="home_intro">Dans Accessibilité, ouvre « Services installés » ou « Applications installées », active OSKV Voice puis reviens ici.</string>
+    <string name="home_off">Activer %1$s</string>
+    <string name="home_intro">Dans Accessibilité, ouvre « Services installés » ou « Applications installées », active %1$s puis reviens ici.</string>
     <string name="home_enable">Configurer la commande vocale</string>
     <string name="home_settings">Paramètres d’accessibilité</string>
-    <string name="home_disclosure">OSKV Voice doit lire la fenêtre active pour repérer les boutons, les champs de texte et les listes. Elle peut contenir des données privées. Le service affiche une bulle et exécute uniquement tes commandes. OSKV n’enregistre pas ton écran.\n\nLe service vocal du téléphone peut transmettre l’audio à son fournisseur. Tu peux aussi utiliser le clavier. Tu peux désactiver OSKV Voice à tout moment dans Accessibilité.</string>
+    <string name="home_disclosure">%1$s doit lire la fenêtre active pour repérer les boutons, les champs de texte et les listes. Elle peut contenir des données privées. Le service affiche une bulle et exécute uniquement tes commandes. OSKV n’enregistre pas ton écran.\n\nLe service vocal du téléphone peut transmettre l’audio à son fournisseur. Tu peux aussi utiliser le clavier. Tu peux désactiver %1$s à tout moment dans Accessibilité.</string>
     <string name="home_accept">Ouvrir les paramètres</string>
-    <string name="home_settings_missing">Ouvre Accessibilité dans les paramètres du téléphone et sélectionne OSKV Voice.</string>
+    <string name="home_settings_missing">Ouvre Accessibilité dans les paramètres du téléphone et sélectionne %1$s.</string>
     <string name="home_bubble">Touche la bulle pour parler. Maintiens le doigt pour écrire ou fais-la glisser pour la déplacer. Dis « stop » pour la mettre en pause.</string>
     <string name="home_resume_help">Parle ou utilise le clavier pour réafficher la bulle. Le service d’accessibilité reste activé pendant la pause.</string>
     <string name="home_speak">Parler</string>

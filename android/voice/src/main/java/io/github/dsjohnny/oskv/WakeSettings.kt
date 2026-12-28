@@ -11,7 +11,8 @@ internal class WakeSettings private constructor(
     val phrase get() = if (roomKit) customPhrase else DEFAULT_PHRASE
     val targets: List<String> get() = when {
         !roomKit -> emptyList()
-        phrase.equals(DEFAULT_PHRASE, ignoreCase = true) -> listOf(DEFAULT_PHRASE, "OK Roum Kit")
+        // The French phonemizer drops the final t of “kit”. Keep a spoken spelling too.
+        phrase.equals(DEFAULT_PHRASE, ignoreCase = true) -> listOf(DEFAULT_PHRASE, "OK Roume quitte")
         else -> listOf(phrase)
     }
 

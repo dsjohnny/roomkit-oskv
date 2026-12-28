@@ -15,11 +15,28 @@ cargo build --locked --release --manifest-path native/wake/Cargo.toml
 mkdir -p build/probe
 javac --release 17 -d build/probe benchmark/RoomKitProbe.java
 java -Xcheck:jni -Djava.library.path="$PWD/native/wake/target/release" -cp build/probe \
-  io.github.dsjohnny.oskv.RoomKitProbe "$OSKV_KROKO_DIR" balanced 'OK RoomKit|OK Roum Kit' \
+  io.github.dsjohnny.oskv.RoomKitProbe "$OSKV_KROKO_DIR" balanced 'OK RoomKit|OK Roume quitte' \
   /path/to/positive.pcm /path/to/negative.pcm
 ```
 
 A hit on sample 1 and no hit on sample 2 are the intended outcome. `first_ms` is the input frame position of the first detection, not a latency measurement. Check a custom phrase by replacing the default pair with `Salut Marcel`. No OSKV action is invoked. Test acoustic performance separately [on a phone](../../TESTING.md).
+
+### Alpha 4 tuning observations
+
+The French phonemizer drops the last consonant of “kit”. The default profile submits “OK RoomKit” and the phonetic spelling “OK Roume quitte” to the **same** detector. A custom phrase replaces both. The provider and its balanced thresholds remain unchanged.
+
+On the Linux host, the JNI probe and the Vosk grammar below replayed the same 134 synthetic clips. The sample includes tuning data and an incomplete second Piper set. The two sets show why a single score is misleading.
+
+| Input | RoomKit hits | Vosk hits |
+| --- | ---: | ---: |
+| Piper, four wake spellings per voice | 4/8 | 8/8 |
+| eSpeak NG, four spellings per voice | 5/12 | 0/12 |
+| “OK Rome Kit” (undesired) | 2/2 | 2/2 |
+| Other negatives | 0/112 | 0/112 |
+
+Piper inputs used the pinned SIWIS and Tom models below. They included all 57 baseline prompts plus three custom prompts for SIWIS, and the first 29 baseline prompts for Tom. eSpeak NG 1.52.0 used fr-fr, fr-fr+f3 and fr-fr+m2 at 160, 145 and 185 words per minute. Its wake prompts were “OK roum kit”, “oké roume quitte”, “ok roomkit” and “ok roum quitte”. The other 33 eSpeak clips included unrelated commands, shorter phrases and similar sounds. All clips were generated on the development host. No recorded speech or voice models are included in Git.
+
+The near match can wake either engine. The phrase does not authenticate the speaker. Test the microphone, missed wakes, battery and false activations on the [same phone](../../TESTING.md) before choosing an engine for everyday use.
 
 ## Vosk baseline and confirmation grammar
 

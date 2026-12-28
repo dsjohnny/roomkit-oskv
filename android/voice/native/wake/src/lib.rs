@@ -183,7 +183,7 @@ mod tests {
             open(
                 Path::new(&directory),
                 cache.path(),
-                "OK RoomKit\nOK Roum Kit",
+                "OK RoomKit\nOK Roume quitte",
                 "balanced",
             )
             .unwrap()

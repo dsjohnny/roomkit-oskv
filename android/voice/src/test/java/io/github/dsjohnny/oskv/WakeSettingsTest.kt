@@ -7,7 +7,7 @@ import org.junit.Test
 class WakeSettingsTest {
     @Test fun roomKitOnlyReceivesStandbyAudio() {
         val settings = requireNotNull(WakeSettings.create("roomkit", "balanced", "OK RoomKit"))
-        assertEquals(listOf("OK RoomKit", "OK Roum Kit"), settings.targets)
+        assertEquals(listOf("OK RoomKit", "OK Roume quitte"), settings.targets)
         assertEquals(listOf(Mode.WAKE), Mode.entries.filter(settings::useRoomKit))
     }
 
